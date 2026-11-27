@@ -566,3 +566,9 @@ body { background-image: radial-gradient(var(--dot) 1.6px, transparent 1.8px); b
 .daily-note.success { border-color: var(--good); }
 .daily-actions:empty { display: none; }
 .daily-summary > p { max-width: 42ch; }
+
+.saved-answers { width: 100%; padding: 5px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); text-align: left; }
+.saved-answers summary { min-height: 44px; align-content: center; font-weight: 700; cursor: pointer; }
+.saved-answers summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.saved-answers ol { display: grid; gap: 12px; margin: 0 0 12px; padding-left: 1.25em; }
+.saved-answers li { padding-inline-start: 4px; overflow-wrap: anywhere; }

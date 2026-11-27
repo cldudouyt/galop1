@@ -14,7 +14,9 @@ Site de révision du Galop 1 d’équitation, conçu pour une enfant de 9 ans. O
 
 ## Profils et sauvegarde
 
-Au démarrage, entre ton prénom ou choisis un profil existant. Clique sur ton prénom en haut du parcours pour changer de joueur. Les scores, les objectifs, le poney et la reprise sont propres à chaque profil et restent dans le navigateur utilisé.
+Au démarrage, sélectionne ton profil ou retape le même prénom pour le retrouver. Clique sur ton prénom en haut du parcours pour changer de joueur. Les scores, les objectifs, le poney et la reprise sont propres à chaque profil et restent dans le navigateur utilisé.
+
+Dans « Mes réponses », retrouve tes essais des défis du jour, tes réponses de la dernière partie de chaque quiz et celles de la partie en cours.
 
 Le bouton « Reprendre » rouvre la dernière leçon ou le dernier entraînement. Une leçon reprend à la dernière page ouverte. Un entraînement reprend à la première activité non terminée, au début de cette activité. Le défi éclair se joue en une seule fois.
 

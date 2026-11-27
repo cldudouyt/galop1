@@ -126,6 +126,7 @@ function reviewDailyQuestion(kind, id) {
 function startDaily() {
   S = L = BZ = null;
   if (dailyStatus() === "new") {
+    if (prog.daily) prog.dailyHistory.unshift(prog.daily);
     prog.daily = { date: dailyDate(), questions: dailyQuestions(), index: 0, errors: [], results: [] };
     saveProg();
   }
@@ -179,11 +180,11 @@ function dailyAnswer(button) {
   const review = { reviewKey: dailyReviewKey(question) };
   if (!ok) {
     day.errors.push(button.dataset.id);
-    if (day.errors.length === 2) day.results[day.index] = { correct: false, hint: true };
+    if (day.errors.length === 2) day.results[day.index] = { correct: false, hint: true, choices: day.errors.slice() };
     recordMistake(review);
     sfx.bad();
   } else {
-    day.results[day.index] = { correct: true, hint: !!day.errors.length };
+    day.results[day.index] = { correct: true, hint: !!day.errors.length, choices: [...day.errors, button.dataset.id] };
     prog.fers++;
     if (!day.errors.length) forgetMistake(review);
     sfx.good();
@@ -215,6 +216,7 @@ function renderDailySummary() {
       <h2 class="prompt">Défi terminé !</h2>
       <p>${success} sur ${questions.length} ${success === 1 ? "réussi" : "réussis"}</p>
       <p>${esc(learned)}</p><p>${esc(practiceText)}</p>
+      ${answerGroup("Mes réponses", dailyAnswerEntries(prog.daily))}
       <div class="actions">
         ${next ? `<button class="btn" data-act="lesson" data-id="${next.lesson}">Revoir la leçon</button>` : ""}
         <button class="btn main" data-act="home">Retour au parcours</button>

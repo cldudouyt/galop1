@@ -136,16 +136,16 @@ function renderPlayers() {
     <section class="player-hub" aria-labelledby="player-title">
       <div class="player-panel">
         <h1 id="player-title" tabindex="-1">Qui joue ?</h1>
-        ${players.length ? `<p>Choisis ton prénom pour retrouver ta partie.</p>
+        ${players.length ? `<p>Choisis ou écris ton prénom pour retrouver ta partie.</p>
           <ul class="player-list">${players.map(player => `<li><button class="btn player-card" data-act="select-player" data-id="${esc(player.id)}">
             <b>${esc(player.name)}</b><span>${player.progress.fers} fer${player.progress.fers === 1 ? "" : "s"} à cheval</span>
           </button></li>`).join("")}</ul>` : ""}
         <form id="new-player" class="new-player">
-          <label for="player-name">${players.length ? "Ajouter un joueur" : "Quel est ton prénom ?"}</label>
+          <label for="player-name">Quel est ton prénom ?</label>
           <input id="player-name" name="firstName" type="text" maxlength="30" placeholder="Ton prénom" autocomplete="given-name" aria-describedby="player-error" required>
           ${previous ? '<label class="restore-progress"><input type="checkbox" name="restore"> Récupérer mon ancienne progression</label>' : ""}
           <p id="player-error" class="form-error" role="alert"></p>
-          <button class="btn main" type="submit">${players.length ? "Créer le profil" : "En selle !"}</button>
+          <button class="btn main" type="submit">En selle !</button>
         </form>
         <p class="hint">Chaque joueur garde sa progression dans ce navigateur.</p>
       </div>
@@ -231,6 +231,7 @@ function renderHome() {
           <button class="btn main daily-launch" data-act="daily">${challenge === "resume" ? "Reprendre mon défi" : challenge === "done" ? "Voir mon défi terminé" : "Mon défi du jour"}</button>
           <button class="btn" data-act="${action}" data-id="${activeTopic.id}" data-resume>${esc(primaryLabel)}</button>
           <button class="btn" data-act="obj">Mes objectifs${objectiveCount ? ` (${objectiveCount})` : ""}</button>
+          <button class="btn" data-act="saved-answers">Mes réponses</button>
         </div>
       </div>
       <div class="pic">
@@ -377,6 +378,7 @@ function beginAttempt(t, build) {
   UID = Math.max(UID, saved.uid);
   const { rounds, i, score, total, streak, credited } = saved;
   S = { t, rounds: JSON.parse(JSON.stringify(rounds)), i, score, total, streak, credited, roundScore: 0, roundEarned: 0 };
+  saved.answers ||= [];
   prog.attempts[t.id] = saved;
   if (!t.custom) prog.activity = { id: t.id, action: "start" };
   saveProg();
@@ -454,6 +456,7 @@ function roundChoice(r) {
 }
 function answer(btn) {
   const r = S.rounds[S.i], ok = btn.dataset.v === r.answer;
+  prog.attempts[S.t.id].answers[S.i] = answerEntry(r, btn.dataset.v);
   document.querySelectorAll(".choice").forEach(b => { b.disabled = true; if (b.dataset.v === r.answer) b.classList.add("good"); });
   if (!ok) btn.classList.add("bad");
   result(ok, btn);
@@ -478,6 +481,8 @@ function onTap(e, r) {
   if (bd > 55) { $("#hint").textContent = "Touche bien sur le cheval !"; return; }
   r.done = true;
   const ok = best === r.part, target = PARTS[r.part];
+  prog.attempts[S.t.id].answers[S.i] = answerEntry(
+    { prompt: cap(r.prompt), answer: cap(target.name), explain: target.desc }, cap(PARTS[best].name));
   const marks = [{ x: target.x, y: target.y, color: "#23935a" }];
   if (!ok) marks.push({ x: PARTS[best].x, y: PARTS[best].y, color: "#c9472f" });
   $("#vis").innerHTML = horse({ marks, highlight: r.part, colors: r.colors });
@@ -720,6 +725,8 @@ function renderEnd() {
   const { t, score, total } = S;
   const prev = prog.best[t.id];
   if (!t.custom && (!prev || score / total > prev.s / prev.t)) prog.best[t.id] = { s: score, t: total };
+  const answers = prog.attempts[t.id].answers.filter(Boolean);
+  if (answers.length) prog.answers[t.id] = answers;
   delete prog.attempts[t.id];
   if (prog.activity?.id === t.id) delete prog.activity;
   saveProg();
@@ -737,6 +744,7 @@ function renderEnd() {
       <div class="score">${score} / ${total}</div>
       <h2 class="prompt">${win ? "Championne !" : "Bien essayé !"}</h2>
       <p>${esc(msg)}</p>
+      ${answerGroup("Mes réponses", answers)}
       <div class="actions">
         ${LESSONS[t.id] && !win ? `<button class="btn big" data-act="lesson" data-id="${t.id}">Revoir la leçon</button>` : ""}
         <button class="btn big" data-act="${t.id === "express" ? "express" : t.custom ? "mistakes" : "start"}" data-id="${t.id}">Rejouer</button>
@@ -1152,6 +1160,7 @@ function renderBlitz() {
 }
 function blitzGo() {
   BZ.end = performance.now() + 60000;
+  BZ.answers = [];
   $(".stage").innerHTML = `<span class="theme-name">Défi éclair</span>
     <div class="blitz-top"><div class="timer"><span id="bzbar"></span></div><b id="bzt">60</b><span class="bz-score">✔ <b id="bzs">0</b></span></div>
     <div id="bzq"></div>`;
@@ -1177,6 +1186,8 @@ function blitzQ() {
 function blitzAns(btn) {
   if (BZ.lock) return; BZ.lock = true;
   const r = BZ.qs[BZ.i], ok = btn.dataset.v === r.answer;
+  BZ.answers.push(answerEntry(r, btn.dataset.v));
+  prog.answers.blitz = BZ.answers;
   document.querySelectorAll("[data-act=bzans]").forEach(b => { if (b.dataset.v === r.answer) b.classList.add("good"); });
   if (ok) { forgetMistake(r); BZ.score++; prog.fers++; saveProg(); flyFer(btn); sfx.good(); $("#bzs").textContent = BZ.score; const f = $("#fers-n"); if (f) setTimeout(() => f.textContent = prog.fers, 700); }
   else { BZ.wrong++; btn.classList.add("bad"); sfx.bad(); recordMistake(r); }
@@ -1274,16 +1285,21 @@ function lessonPool(id) {
   return P[id] || [];
 }
 function miniCheck(id) {
-  L.checks = pick(lessonPool(id), 2).map(q => ({ ...q, shown: q.keep ? q.choices : shuffle(q.choices) }));
+  if (!prog.lessonChecks[id]) {
+    prog.lessonChecks[id] = pick(lessonPool(id), 2).map(q => ({ ...q, shown: q.keep ? q.choices : shuffle(q.choices) }));
+    saveProg();
+  }
+  L.checks = prog.lessonChecks[id];
   return `<div class="minichk"><h3 class="section-title" style="font-size:22px">Mini-défi</h3>
     ${L.checks.map((q, i) => `<div class="mc" id="mc${i}"><p class="mc-q">${esc(q.prompt)}</p>
-      <div class="choices ${q.shown.some(c => c.length > 26) ? "long" : ""}">${q.shown.map((c, k) => `<button class="choice ${q.vf ? "vf" : ""}" data-act="lchk" data-q="${i}" data-v="${esc(c)}">${q.vf ? "" : `<span class="ltr">${"ABC"[k]}</span>`}${esc(c)}</button>`).join("")}</div>
-      <p class="mc-fb" id="mcfb${i}"></p></div>`).join("")}</div>`;
+      <div class="choices ${q.shown.some(c => c.length > 26) ? "long" : ""}">${q.shown.map((c, k) => `<button class="choice ${q.vf ? "vf" : ""} ${q.selected !== undefined && c === q.answer ? "good" : q.selected === c ? "bad" : ""}" data-act="lchk" data-q="${i}" data-v="${esc(c)}" ${q.selected !== undefined ? "disabled" : ""}>${q.vf ? "" : `<span class="ltr">${"ABC"[k]}</span>`}${esc(c)}</button>`).join("")}</div>
+      <p class="mc-fb ${q.selected === q.answer ? "ok" : "ko"}" id="mcfb${i}">${q.selected !== undefined ? esc(q.explain) : ""}</p></div>`).join("")}</div>`;
 }
 function lessonCheck(btn) {
   const q = L.checks[+btn.dataset.q], box = $("#mc" + btn.dataset.q);
-  if (q.done) return; q.done = true;
-  const ok = btn.dataset.v === q.answer;
+  if (q.selected !== undefined) return;
+  q.selected = btn.dataset.v;
+  const ok = q.selected === q.answer;
   box.querySelectorAll(".choice").forEach(b => { b.disabled = true; if (b.dataset.v === q.answer) b.classList.add("good"); });
   if (ok) { forgetMistake(q); prog.fers++; saveProg(); flyFer(btn); sfx.good(); setTimeout(() => { const f = $("#fers-n"); if (f) f.textContent = prog.fers; }, 700); }
   else { btn.classList.add("bad"); sfx.bad(); recordMistake(q); }
@@ -1333,7 +1349,7 @@ function renderPony() {
 document.addEventListener("submit", e => {
   if (e.target.id !== "new-player") return;
   e.preventDefault();
-  createPlayer(e.target);
+  choosePlayer(e.target);
 });
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
@@ -1346,6 +1362,7 @@ document.addEventListener("click", e => {
   else if (a === "lprev") { L.i--; renderLesson(); }
   else if (a === "start") startTheme(b.dataset.id);
   else if (a === "daily") startDaily();
+  else if (a === "saved-answers") renderSavedAnswers();
   else if (a === "daily-answer") dailyAnswer(b);
   else if (a === "daily-next") dailyNext();
   else if (a === "express") startExpress();
