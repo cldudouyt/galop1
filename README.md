@@ -7,6 +7,7 @@ Site de révision du Galop 1 d’équitation, conçu pour une enfant de 9 ans. O
 - **Huit thèmes** : le corps du cheval, les robes, le matériel, le pansage, la sécurité, à pied, à cheval, le cheval et le club.
 - **Leçons illustrées** avec lecture à voix haute selon le navigateur, reprise de la page et mini-défi.
 - **Jeux d’entraînement** : repérer les parties du cheval, faire le pansage, seller, ranger le matériel, jouer au Memory, placer les étiquettes et faire le nœud de sécurité.
+- **Défi du jour** de trois activités visuelles, avec indice, seconde chance et bilan. Il tient compte des erreurs sur les notions couvertes par le défi et reprend au même endroit pour chaque joueur.
 - **Révision express** de cinq questions, **défi éclair** de 60 secondes, **examen blanc** de dix questions et révision des erreurs, y compris les questions illustrées.
 - **Observation des allures** en 2D et en 3D, avec pause, ralenti et repères de rythme.
 - **Mon poney**, album d’autocollants, objectifs à cocher et dictionnaire.
@@ -21,6 +22,6 @@ Si tu jouais avant l’ajout des profils, coche « Récupérer mon ancienne prog
 
 ## Organisation du site
 
-`index.html` charge `styles.css` et les scripts du dossier `js/`. Les leçons et questions du parcours sont dans `lessons.js`, les illustrations dans `illustrations.js`, la sauvegarde dans `progress.js` et la balade 3D dans `ride.js`. `app.js` relie les écrans et fait fonctionner les jeux.
+`index.html` charge `styles.css` et les scripts du dossier `js/`. Les leçons et questions du parcours sont dans `lessons.js`, les illustrations dans `illustrations.js`, le défi du jour dans `daily.js`, les allures en 2D dans `gaits.js`, la sauvegarde dans `progress.js` et la balade 3D dans `ride.js`. `app.js` relie les écrans et fait fonctionner les jeux.
 
 Le [programme du Galop 1 de la FFE](https://www.ffe.com/system/files/presse/guides-federaux/GALOP_1_GUIDE_FEDERAL_EXTRAITS.pdf) sert de référence. Le moniteur accompagne les exercices au club et valide les compétences pratiques.
