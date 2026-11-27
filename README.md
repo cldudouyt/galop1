@@ -1,27 +1,26 @@
 # Mon Galop 1
 
-Site de révision du Galop 1 d'équitation (FFE), conçu pour une enfant de 9 ans.
-
-Tout tient dans un seul fichier : `index.html`. Ouvrez-le dans un navigateur.
+Site de révision du Galop 1 d’équitation, conçu pour une enfant de 9 ans. Ouvrez `index.html` dans un navigateur. Le site utilise HTML, CSS et JavaScript sans installation ni compilation. La balade 3D charge Three.js à l’ouverture. Si la 3D est indisponible, les mêmes allures restent accessibles en 2D.
 
 ## Contenu
 
-- **Parcours en 8 étapes** : le corps du cheval, les robes, le matériel, le pansage, la sécurité, à cheval, le cheval et le club, puis un examen blanc.
-- **Leçons illustrées** (« J'apprends »), lues à voix haute, avec un mini-défi à la fin de chaque leçon.
-- **Jeux d'entraînement** (« Je m'entraîne ») :
-  - toucher les parties du cheval ;
-  - faire le pansage en frottant le cheval ;
-  - seller le cheval ;
-  - ranger le matériel ;
-  - Memory ;
-  - placer les étiquettes sur la selle, le filet et le licol ;
-  - faire le nœud de sécurité ;
-  - reconnaître les allures animées.
-- **Défi éclair** (60 secondes) et **révision des erreurs**.
-- **Balade en 3D** avec son poney et sa cavalière (three.js, chargé depuis cdnjs).
-- **Personnalisation** : son poney (robe et nom), des niveaux de cavalière, un album d'autocollants.
-- **Les 38 objectifs du programme officiel** à cocher, un petit dictionnaire du vocabulaire et des anecdotes.
+- **Huit thèmes** : le corps du cheval, les robes, le matériel, le pansage, la sécurité, à pied, à cheval, le cheval et le club.
+- **Leçons illustrées** avec lecture à voix haute selon le navigateur, reprise de la page et mini-défi.
+- **Jeux d’entraînement** : repérer les parties du cheval, faire le pansage, seller, ranger le matériel, jouer au Memory, placer les étiquettes et faire le nœud de sécurité.
+- **Révision express** de cinq questions, **défi éclair** de 60 secondes, **examen blanc** de dix questions et révision des erreurs, y compris les questions illustrées.
+- **Observation des allures** en 2D et en 3D, avec pause, ralenti et repères de rythme.
+- **Mon poney**, album d’autocollants, objectifs à cocher et dictionnaire.
 
-Le contenu suit le programme officiel des Galops 1 à 7 de la FFE (applicable au 1er septembre 2012). En cas de doute, c'est le moniteur qui a raison.
+## Profils et sauvegarde
 
-La progression est enregistrée dans le navigateur (localStorage).
+Au démarrage, entre ton prénom ou choisis un profil existant. Clique sur ton prénom en haut du parcours pour changer de joueur. Les scores, les objectifs, le poney et la reprise sont propres à chaque profil et restent dans le navigateur utilisé.
+
+Le bouton « Reprendre » rouvre la dernière leçon ou le dernier entraînement. Une leçon reprend à la dernière page ouverte. Un entraînement reprend à la première activité non terminée, au début de cette activité. Le défi éclair se joue en une seule fois.
+
+Si tu jouais avant l’ajout des profils, coche « Récupérer mon ancienne progression » lors de la création du profil auquel elle appartient. Cette reprise est disponible une seule fois, dans le navigateur qui contient la sauvegarde.
+
+## Organisation du site
+
+`index.html` charge `styles.css` et les scripts du dossier `js/`. Les leçons et questions du parcours sont dans `lessons.js`, les illustrations dans `illustrations.js`, la sauvegarde dans `progress.js` et la balade 3D dans `ride.js`. `app.js` relie les écrans et fait fonctionner les jeux.
+
+Le [programme du Galop 1 de la FFE](https://www.ffe.com/system/files/presse/guides-federaux/GALOP_1_GUIDE_FEDERAL_EXTRAITS.pdf) sert de référence. Le moniteur accompagne les exercices au club et valide les compétences pratiques.
