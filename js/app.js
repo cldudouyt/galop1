@@ -365,8 +365,8 @@ function renderHome() {
       </div>
     </section>
     <section class="quick" aria-label="Réviser">
-      <button class="quick-card" data-act="express"><span class="quick-mark express-mark" aria-hidden="true">✦</span><span><b>Révision express</b><small>5 questions, à ton rythme</small></span></button>
-      <button class="quick-card" data-act="mistakes"><span class="quick-mark review-mark" aria-hidden="true">↻</span><span><b>Mes erreurs</b><small>${mistakes ? `${mistakes} à revoir` : "Retrouve tes questions difficiles"}</small></span></button>
+      <button class="quick-card" data-act="express"><span class="quick-mark express-mark" aria-hidden="true">✦</span><span><b>Révision express</b><small>${prog.attempts.express ? "Reprendre la série" : "5 questions, à ton rythme"}</small></span></button>
+      <button class="quick-card" data-act="mistakes"><span class="quick-mark review-mark" aria-hidden="true">↻</span><span><b>Mes erreurs</b><small>${prog.attempts.erreurs ? "Reprendre la révision" : mistakes ? `${mistakes} à revoir` : "Retrouve tes questions difficiles"}</small></span></button>
       <button class="quick-card" data-act="ride3d"><span class="quick-mark ride-mark" aria-hidden="true">${MAP_ICON.acheval()}</span><span><b>Balade en 3D</b><small>Observe les trois allures</small></span></button>
     </section>
     <section class="route" aria-labelledby="route-title">

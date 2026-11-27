@@ -374,7 +374,7 @@ progress::-moz-progress-bar { background: var(--brand); border-radius: 999px; }
 .lvl b { font-family: var(--f-display); font-size: 20px; color: var(--brand); }
 .lvl small { color: var(--muted); font-size: 14px; }
 .lvl .meter { height: 12px; }
-.toast { pointer-events: none; width: max-content; max-width: calc(100vw - 32px); white-space: nowrap; position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 12px; background: var(--brand); color: var(--brand-ink); border-radius: 20px; padding: 12px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.25); animation: toastIn .5s cubic-bezier(.3,1.5,.5,1); }
+.toast { pointer-events: none; width: max-content; max-width: calc(100vw - 32px); white-space: nowrap; position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 70; display: flex; align-items: center; gap: 12px; background: var(--brand); color: var(--brand-ink); border-radius: 20px; padding: 12px 20px; box-shadow: 0 10px 30px rgba(0,0,0,.25); animation: toastIn .5s cubic-bezier(.3,1.5,.5,1); }
 .toast .rosette { width: 42px; height: 42px; }
 .toast div { display: flex; flex-direction: column; }
 .toast b { font-family: var(--f-display); font-size: 22px; }
