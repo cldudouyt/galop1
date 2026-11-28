@@ -451,6 +451,22 @@ body { background-image: radial-gradient(var(--dot) 1.6px, transparent 1.8px); b
 .fun-row { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; }
 .onboard { gap: 14px; }
 .onboard .robe-pick { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+/* --- Espace parents --- */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.kpi { background: var(--surface-2); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.kpi b { font: 800 28px var(--f-display); color: var(--brand); font-variant-numeric: tabular-nums; }
+.kpi span { color: var(--muted); font-size: 15px; }
+.days { display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px; max-width: 520px; }
+.day { aspect-ratio: 1; border-radius: 8px; background: var(--surface-2); display: grid; place-items: center; font: 700 12px var(--f-display); color: var(--muted); }
+.day.on { background: #ff7a2f; color: #fff; }
+.tbl-wrap { overflow-x: auto; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 16px; }
+.tbl th, .tbl td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.tbl th { font-family: var(--f-display); color: var(--muted); font-size: 14px; letter-spacing: .03em; }
+.tbl td.num { font-variant-numeric: tabular-nums; }
+.plist { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.tag { display: inline-block; font: 700 12px var(--f-display); background: var(--surface-2); color: var(--muted); border-radius: 999px; padding: 1px 8px; margin-right: 6px; }
+.btn.danger { background: var(--bad); border-color: var(--bad); color: #fff; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -1487,7 +1503,7 @@ function renderHome() {
           </div></div>${link}`;
       }).join("")}
     </div>
-    <p class="parent"><b>Pour les parents :</b> le contenu suit le programme du Galop 1 de la FFE. Les clubs l'enseignent parfois un peu différemment : en cas de doute, c'est le moniteur qui a raison. La progression est gardée sur cet appareil.${canSpeak ? "" : " La lecture à voix haute n'est pas disponible sur ce navigateur."}</p>`;
+    <p class="parent"><button class="btn small" data-act="parents" style="float:right;margin-left:10px">Espace parents</button><b>Pour les parents :</b> le contenu suit le programme du Galop 1 de la FFE. Les clubs l'enseignent parfois un peu différemment : en cas de doute, c'est le moniteur qui a raison. La progression est gardée sur cet appareil.${canSpeak ? "" : " La lecture à voix haute n'est pas disponible sur ce navigateur."}</p>`;
   window.scrollTo(0, 0);
   setTimeout(checkStickers, 600);
 }
@@ -2765,6 +2781,75 @@ function onboardSave() {
   const v = ($("#rider-input") || {}).value; if (v !== undefined) prog.rider = v.trim().slice(0, 20);
 }
 
+/* =========================================================
+   Espace parents
+   ========================================================= */
+let PG = null;
+function renderParentsGate() {
+  hush(); S = null; L = null;
+  const a = 3 + Math.floor(Math.random() * 7), b = 4 + Math.floor(Math.random() * 6);
+  PG = a * b;
+  shell("Espace parents", `
+    <h2 class="prompt">Espace parents</h2>
+    <p class="hint">Cette page est réservée aux adultes. Pour entrer, réponds à ce calcul :</p>
+    <label class="mc-q" for="pg-in">Combien font ${a} × ${b} ?</label>
+    <input id="pg-in" class="pony-input" inputmode="numeric" autocomplete="off">
+    <p class="hint" id="pg-msg"> </p>
+    <div class="row-end"><button class="btn big" data-act="home">Retour</button><button class="btn main big" data-act="pgok">Entrer</button></div>`,
+    "Espace parents.", "", "#557063");
+  const inp = $("#pg-in"); inp.focus();
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") document.querySelector("[data-act=pgok]").click(); });
+}
+function parentsCheck() {
+  const v = +($("#pg-in").value || "").trim();
+  if (v === PG) renderParents(); else { $("#pg-msg").textContent = "Ce n'est pas la bonne réponse."; sfx.bad(); }
+}
+function renderParents(confirmReset = false) {
+  hush(); S = null; L = null;
+  const r = readiness(), lv = level();
+  const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); return { k: dayKey(d), l: "LMMJVSD"[(d.getDay() + 6) % 7] }; });
+  const set = new Set(prog.days || []), active14 = days.filter(d => set.has(d.k)).length;
+  const missing = OBJ.flatMap(([g, l]) => l.filter(([k]) => !prog.obj[k]).map(([, label]) => ({ g, label })));
+  const mist = (prog.mistakes || []).slice(0, 6);
+  shell("Espace parents", `
+    <h2 class="prompt">Suivi de ${esc(prog.rider || "votre enfant")}</h2>
+    <div class="kpis">
+      <div class="kpi"><b>${r.pct} %</b><span>préparation estimée</span></div>
+      <div class="kpi"><b>${THEMES.filter(t => !t.exam && earned(t.id)).length} / ${THEMES.length - 1}</b><span>rosettes</span></div>
+      <div class="kpi"><b>${r.ok} / ${r.nObj}</b><span>objectifs cochés</span></div>
+      <div class="kpi"><b>${streak()}</b><span>jour${streak() > 1 ? "s" : ""} de suite</span></div>
+    </div>
+    <p class="hint">Niveau : <b>${lv.name}</b> · ${prog.fers} fers gagnés · Examen blanc : ${prog.best.examen ? `${prog.best.examen.s} / ${prog.best.examen.t}` : "pas encore passé"}${prog.blitzBest ? ` · Record du défi éclair : ${prog.blitzBest}` : ""}</p>
+    <h3 class="section-title" style="font-size:21px">Activité des 14 derniers jours</h3>
+    <div class="days">${days.map(d => `<span class="day ${set.has(d.k) ? "on" : ""}" title="${d.k}">${d.l}</span>`).join("")}</div>
+    <p class="hint">${active14} jour${active14 > 1 ? "s" : ""} d'activité sur 14. Quelques minutes par jour valent mieux qu'une longue séance par semaine.</p>
+    <h3 class="section-title" style="font-size:21px">Par thème</h3>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Thème</th><th>Leçon</th><th>Meilleur score</th><th>Rosette</th></tr></thead><tbody>
+      ${THEMES.map(t => { const b = prog.best[t.id]; return `<tr><td>${esc(t.name)}</td><td>${LESSONS[t.id] ? (prog.lu[t.id] ? "✓ lue" : "–") : ""}</td><td class="num">${b ? `${b.s} / ${b.t} (${Math.round(b.s / b.t * 100)} %)` : "–"}</td><td>${earned(t.id) ? "✓" : "–"}</td></tr>`; }).join("")}
+    </tbody></table></div>
+    <h3 class="section-title" style="font-size:21px">Objectifs à valider avec le moniteur (${missing.length})</h3>
+    ${missing.length ? `<ul class="plist">${missing.slice(0, 12).map(m => `<li><span class="tag">${esc(m.g)}</span>${esc(m.label)}</li>`).join("")}</ul>${missing.length > 12 ? `<p class="hint">… et ${missing.length - 12} autres, dans « Mes objectifs ».</p>` : ""}` : `<p>Tous les objectifs sont cochés.</p>`}
+    <h3 class="section-title" style="font-size:21px">Questions à retravailler (${(prog.mistakes || []).length})</h3>
+    ${mist.length ? `<ul class="plist">${mist.map(m => `<li>${esc(m.p)} <span class="hint">→ ${esc(m.a)}</span></li>`).join("")}</ul>` : `<p class="hint">Aucune erreur en attente.</p>`}
+    <div class="tip"><b>Conseil</b><span>Prochaine étape conseillée : <b>${esc(r.next.name)}</b>. Les objectifs pratiques (à pied, à cheval) ne se valident qu'au club : montrez cette liste au moniteur.</span></div>
+    <h3 class="section-title" style="font-size:21px">Réglages</h3>
+    <div class="row-start">
+      <button class="btn" data-act="obedit">Changer le prénom ou le poney</button>
+      ${confirmReset ? `<button class="btn danger" data-act="resetyes">Oui, tout effacer</button><button class="btn" data-act="parents2">Annuler</button>`
+                     : `<button class="btn" data-act="resetask">Tout remettre à zéro</button>`}
+    </div>
+    ${confirmReset ? `<p class="hint" style="color:var(--bad)">Toute la progression (fers, rosettes, objectifs, album) sera effacée sur cet appareil.</p>` : ""}
+    <div class="row-end"><button class="btn main big" data-act="home">Retour au site</button></div>`,
+    "Espace parents.", "", "#557063");
+}
+function resetAll() {
+  const keep = { sound: prog.sound };
+  prog = Object.assign(loadProgDefaults(), keep);
+  prog.pony = { robe: "alezan", name: "Noisette" };
+  saveProg(); renderOnboarding();
+}
+function loadProgDefaults() { return { fers: 0, best: {}, lu: {}, obj: {}, sound: true, fact: 0, flags: {}, stickers: [], mistakes: [], days: [] }; }
+
 /* ---------- Mon poney et niveaux ---------- */
 prog.pony = Object.assign({ robe: "alezan", name: "Noisette" }, prog.pony || {});
 const myColors = () => (ALL_ROBES[prog.pony.robe] || ROBES.alezan).colors;
@@ -2835,6 +2920,12 @@ document.addEventListener("click", e => {
   else if (a === "factsay") speak(FACTS[prog.fact % FACTS.length]);
   else if (a === "stick") { const st = STICKERS.find(x => x.id === b.dataset.id); $("#sthint").textContent = (st.ok() ? st.name + " : " : "Pour le gagner : ") + st.how + "."; sfx.pop(); }
   else if (a === "mem") memTap(b);
+  else if (a === "parents") renderParentsGate();
+  else if (a === "pgok") parentsCheck();
+  else if (a === "parents2") renderParents();
+  else if (a === "resetask") renderParents(true);
+  else if (a === "resetyes") resetAll();
+  else if (a === "obedit") renderOnboarding();
   else if (a === "daily") { if (dailyDone()) { sfx.pop(); speak("Tu as déjà fait le défi du jour. Reviens demain !"); b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong"); } else startDaily(); }
   else if (a === "obrobe") { onboardSave(); prog.pony.robe = b.dataset.r; saveProg(); sfx.pop(); renderOnboarding(); }
   else if (a === "obname") { onboardSave(); prog.pony.name = b.dataset.n; saveProg(); sfx.pop(); renderOnboarding(); }
