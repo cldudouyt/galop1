@@ -1,0 +1,13 @@
+# HTML and the worker must be revalidated after every deployment.
+/
+  Cache-Control: no-cache, no-store, must-revalidate
+/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+/offline-assets.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+# Vite uses content-hashed filenames, so these can be cached long-term.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

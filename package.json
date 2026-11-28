@@ -5,8 +5,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/build-offline.mjs",
-    "test": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "test": "npm run test:sw && playwright test",
+    "typecheck": "tsc --noEmit",
+    "test:sw": "node --test tests/sw.test.mjs"
   },
   "dependencies": {
     "dompurify": "^3.5.0",
