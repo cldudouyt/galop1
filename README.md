@@ -20,3 +20,21 @@ npm test
 - `src/game` contient les modules du jeu, dont les leçons, les exercices et les profils. Les données de partie restent dans le navigateur et peuvent être transférées par fichier.
 - `src/game/ride-scene.ts` contient le modèle et le moteur de la balade. Il est chargé à l’ouverture de la balade. Les allures restent accessibles en dessin lorsque WebGL 2 est indisponible.
 - `npm run build` génère le site dans `dist/` et prépare les ressources pour le mode hors connexion.
+
+## Publication sur Cloudflare Workers
+
+Le site est publié sur le Worker `galop1` avec les ressources statiques compilées dans `dist/`.
+Le fichier `wrangler.jsonc` fixe la configuration du déploiement sans toucher aux données
+de progression enregistrées localement dans les navigateurs.
+
+Pour les déploiements automatiques, configurer **Workers & Pages → galop1 → Settings → Builds** :
+
+- Dépôt : `cldudouyt/galop1`, branche de production : `main`
+- Dossier racine : racine du dépôt
+- Build command : `npm run build`
+- Deploy command : `npx wrangler deploy`
+
+Le build génère les ressources hors connexion et le Service Worker versionné.
+Pour vérifier le résultat, ouvrir `https://galop1.cldudouyt.workers.dev/sw.js` :
+le script publié doit contenir `self.GALOP_CACHE = "galop-1-..."` directement
+et une stratégie de navigation avec `fetch(event.request)` prioritaire.
