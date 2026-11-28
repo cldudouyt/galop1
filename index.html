@@ -475,6 +475,7 @@ html.big .prompt { font-size: clamp(27px, 5.4vw, 36px); }
 html.big .hint, html.big .tip-txt, html.big .stop-card p, html.big .fact-txt p, html.big .dico-row span { font-size: 19px; }
 html.big .part-label { font-size: 22px; }
 .btn.round.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.code { font: 800 24px var(--f-display); letter-spacing: .12em; background: var(--surface-2); border-radius: 10px; padding: 2px 10px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -1249,7 +1250,7 @@ const THEMES = [
    ========================================================= */
 const KEY = "mon-galop-1";
 function loadProg() { const d = { fers: 0, best: {}, lu: {}, obj: {}, sound: true, fact: 0, flags: {}, stickers: [] }; try { return Object.assign(d, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return d; } }
-function saveProg() { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} }
+function saveProg() { prog.updatedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} if (typeof syncSoon === "function") syncSoon(); }
 let prog = loadProg(); prog.lu = prog.lu || {}; prog.obj = prog.obj || {};
 const reduced = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
 
@@ -2858,6 +2859,8 @@ function renderParents(confirmReset = false) {
     <h3 class="section-title" style="font-size:21px">Questions à retravailler (${(prog.mistakes || []).length})</h3>
     ${mist.length ? `<ul class="plist">${mist.map(m => `<li>${esc(m.p)} <span class="hint">→ ${esc(m.a)}</span></li>`).join("")}</ul>` : `<p class="hint">Aucune erreur en attente.</p>`}
     <div class="tip"><b>Conseil</b><span>Prochaine étape conseillée : <b>${esc(r.next.name)}</b>. Les objectifs pratiques (à pied, à cheval) ne se valident qu'au club : montrez cette liste au moniteur.</span></div>
+    <h3 class="section-title" style="font-size:21px">Plusieurs appareils</h3>
+    ${syncSection()}
     <h3 class="section-title" style="font-size:21px">Sur la tablette</h3>
     <p class="hint">Sur <b>galop1.cldudouyt.workers.dev</b>, le site marche aussi sans internet après une première visite. Pour l'avoir comme une appli : menu du navigateur → « Ajouter à l'écran d'accueil ». La progression reste propre à chaque appareil.</p>
     <h3 class="section-title" style="font-size:21px">Réglages</h3>
@@ -2877,6 +2880,62 @@ function resetAll() {
   saveProg(); renderOnboarding();
 }
 function loadProgDefaults() { return { fers: 0, best: {}, lu: {}, obj: {}, sound: true, fact: 0, flags: {}, stickers: [], mistakes: [], days: [] }; }
+
+/* =========================================================
+   Synchronisation entre appareils (code familial, version Cloudflare)
+   ========================================================= */
+const SYNC_OK = location.protocol === "https:" && /workers\.dev$/.test(location.hostname);
+const SYNC_ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+let syncTimer = null, syncState = "";
+function newCode() { const a = new Uint32Array(8); crypto.getRandomValues(a); return [...a].map(x => SYNC_ALPHA[x % SYNC_ALPHA.length]).join(""); }
+function syncPayload() { const o = JSON.parse(JSON.stringify(prog)); delete o.syncCode; return o; }
+async function syncPush() {
+  if (!SYNC_OK || !prog.syncCode) return;
+  try {
+    const r = await fetch("/api/sync/" + prog.syncCode, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(syncPayload()) });
+    syncState = r.ok ? "Enregistré à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : "Échec de l'envoi";
+  } catch (e) { syncState = "Hors connexion : ce sera envoyé plus tard"; }
+  const el = $("#sync-state"); if (el) el.textContent = syncState;
+}
+function syncSoon() { if (!SYNC_OK || !prog.syncCode) return; clearTimeout(syncTimer); syncTimer = setTimeout(syncPush, 1500); }
+async function syncPull(code, replace) {
+  const r = await fetch("/api/sync/" + code, { cache: "no-store" });
+  if (!r.ok) return r.status === 404 ? "inconnu" : "erreur";
+  const remote = await r.json();
+  if (replace || (remote.updatedAt || 0) > (prog.updatedAt || 0)) {
+    const keep = { sound: prog.sound, big: prog.big };
+    prog = Object.assign(loadProgDefaults(), remote, keep, { syncCode: code });
+    localStorage.setItem(KEY, JSON.stringify(prog));
+    return "remplacé";
+  }
+  return "à jour";
+}
+function syncSection() {
+  if (!SYNC_OK) return `<p class="hint">La synchronisation fonctionne sur <b>galop1.cldudouyt.workers.dev</b> (pas dans claude.ai).</p>`;
+  if (prog.syncCode) return `<p>Code familial : <b class="code">${prog.syncCode}</b></p>
+    <p class="hint">Sur l'autre tablette ou téléphone, ouvrez l'espace parents et entrez ce code. <span id="sync-state">${esc(syncState)}</span></p>
+    <div class="row-start"><button class="btn" data-act="syncnow">Synchroniser maintenant</button><button class="btn" data-act="syncstop">Arrêter sur cet appareil</button><button class="btn" data-act="syncdel">Effacer les données en ligne</button></div>`;
+  return `<p class="hint">Pour retrouver la même progression sur plusieurs appareils. Aucun compte, aucun e-mail : seulement un code. Seule la progression est enregistrée, dans votre compte Cloudflare, et vous pouvez l'effacer à tout moment.</p>
+    <div class="row-start"><button class="btn main" data-act="synccreate">Créer un code familial</button></div>
+    <label class="hint" for="sync-in">J'ai déjà un code :</label>
+    <div class="row-start"><input id="sync-in" class="pony-input" maxlength="8" autocomplete="off" placeholder="ABCD2345" style="text-transform:uppercase;max-width:200px"><button class="btn" data-act="syncjoin">Utiliser ce code</button></div>
+    <p class="hint" id="sync-msg"> </p>`;
+}
+async function syncAction(a) {
+  if (a === "synccreate") { prog.syncCode = newCode(); saveProg(); await syncPush(); renderParents(); }
+  else if (a === "syncnow") { await syncPush(); const res = await syncPull(prog.syncCode, false); syncState += res === "remplacé" ? " · progression récupérée" : ""; renderParents(); }
+  else if (a === "syncstop") { delete prog.syncCode; saveProg(); renderParents(); }
+  else if (a === "syncdel") { try { await fetch("/api/sync/" + prog.syncCode, { method: "DELETE" }); } catch (e) {} delete prog.syncCode; saveProg(); renderParents(); }
+  else if (a === "syncjoin") {
+    const code = ($("#sync-in").value || "").trim().toUpperCase();
+    if (!/^[A-HJ-NP-Z2-9]{8}$/.test(code)) { $("#sync-msg").textContent = "Le code a 8 caractères (lettres et chiffres)."; return; }
+    $("#sync-msg").textContent = "Connexion…";
+    const res = await syncPull(code, true).catch(() => "erreur");
+    if (res === "inconnu") $("#sync-msg").textContent = "Ce code n'existe pas.";
+    else if (res === "erreur") $("#sync-msg").textContent = "Impossible de joindre le serveur. Êtes-vous connecté à internet ?";
+    else { syncState = "Progression récupérée"; renderParents(); }
+  }
+}
 
 /* ---------- Mon poney et niveaux ---------- */
 prog.pony = Object.assign({ robe: "alezan", name: "Noisette" }, prog.pony || {});
@@ -2948,6 +3007,7 @@ document.addEventListener("click", e => {
   else if (a === "factsay") speak(FACTS[prog.fact % FACTS.length]);
   else if (a === "stick") { const st = STICKERS.find(x => x.id === b.dataset.id); $("#sthint").textContent = (st.ok() ? st.name + " : " : "Pour le gagner : ") + st.how + "."; sfx.pop(); }
   else if (a === "mem") memTap(b);
+  else if (/^sync/.test(a)) syncAction(a);
   else if (a === "bigtext") { prog.big = !prog.big; saveProg(); document.documentElement.classList.toggle("big", prog.big); b.classList.toggle("on", prog.big); b.setAttribute("aria-pressed", String(prog.big)); sfx.pop(); }
   else if (a === "parents") renderParentsGate();
   else if (a === "pgok") parentsCheck();
@@ -2989,4 +3049,5 @@ if ("serviceWorker" in navigator && location.protocol === "https:" && /workers\.
 }
 if (!prog.onboarded && (prog.fers > 0 || Object.keys(prog.best).length)) { prog.onboarded = true; saveProg(); }
 prog.onboarded ? renderHome() : renderOnboarding();
+if (SYNC_OK && prog.syncCode) syncPull(prog.syncCode, false).then(r => { if (r === "remplacé" && !S && !L) renderHome(); }).catch(() => {});
 </script>
