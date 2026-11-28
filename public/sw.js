@@ -1,4 +1,5 @@
-importScripts("/offline-assets.js");
+// The build embeds the manifest here so updates never depend on a cached importScripts() response.
+/* __GALOP_OFFLINE_MANIFEST__ */
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
@@ -12,7 +13,7 @@ self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const olderVersions = (await caches.keys()).filter(key =>
       key.startsWith("galop-1-") && key !== self.GALOP_CACHE);
-    // An open page may still request a lazy asset from the previous version.
+    // Keep one previous cache while an older open tab finishes loading its assets.
     await Promise.all(olderVersions.slice(0, -1).map(key => caches.delete(key)));
     await self.clients.claim();
   })());
@@ -21,10 +22,17 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
+
   if (event.request.mode === "navigate") {
+    // A cache-first HTML shell can stay stale across deployments and reference
+    // removed asset hashes. Online navigations must always check the network.
     event.respondWith((async () => {
-      const cache = await caches.open(self.GALOP_CACHE);
-      return await cache.match("/index.html") || fetch(event.request);
+      try {
+        return await fetch(event.request);
+      } catch {
+        const cache = await caches.open(self.GALOP_CACHE);
+        return await cache.match("/index.html") || await caches.match("/index.html") || Response.error();
+      }
     })());
   } else if (self.GALOP_ASSETS.includes(url.pathname)) {
     event.respondWith((async () => {
@@ -32,6 +40,7 @@ self.addEventListener("fetch", event => {
       return await cache.match(url.pathname) || fetch(event.request);
     })());
   } else if (url.pathname.startsWith("/assets/")) {
+    // A tab still running the previous version may request an older hashed chunk.
     event.respondWith((async () => await caches.match(url.pathname) || fetch(event.request))());
   }
 });
