@@ -1,10 +1,14 @@
 import { createRoot, type Root } from "react-dom/client";
 import { Home, type HomeProps } from "./Home";
+import { ClubNavigation, type ClubSection } from "./ClubNavigation";
 import { revisionSheets } from "./revision-data";
 
 let root: Root | undefined;
+let navigation: Root | undefined;
 
 export function unmountScreen() {
+  navigation?.unmount();
+  navigation = undefined;
   root?.unmount();
   root = undefined;
 }
@@ -12,6 +16,11 @@ export function unmountScreen() {
 export function mountHome(element: HTMLElement, props: HomeProps) {
   root = createRoot(element);
   root.render(<Home {...props} />);
+}
+
+export function mountClubNavigation(element: HTMLElement, active: ClubSection) {
+  navigation = createRoot(element);
+  navigation.render(<ClubNavigation active={active} />);
 }
 
 export function mountRevisionSheets(

@@ -10,6 +10,14 @@ function primary(page: Page) {
   return page.locator(".home-primary");
 }
 
+function mainMenu(page: Page) {
+  return page.getByRole("navigation", { name: "Navigation principale" });
+}
+
+function newMission(page: Page) {
+  return page.locator(".mission-card").getByRole("button", { name: "Commencer ma mission" });
+}
+
 async function begin(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: /Léa.*12 fers/ }).click();
@@ -24,17 +32,16 @@ test.beforeEach(async ({ page }) => {
 
 test("reprend chaque étape et accorde la rosette une seule fois", async ({ page, context }) => {
   await begin(page);
-  await expect(primary(page)).toHaveText("Commencer ma mission");
+  await expect(primary(page)).toHaveAttribute("aria-label", "Le corps du cheval");
   await expect(page.getByRole("button", { name: /Caramel.*Mon poney/ })).toBeVisible();
-  await expect(page.getByText("1 / 9 rosettes")).toBeVisible();
   expect(await primary(page).evaluate(button => button.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
-  await primary(page).click();
+  await newMission(page).click();
   await page.getByRole("button", { name: "Le bouchon" }).click();
   await expect(page.locator(".mission-note")).toContainText("caoutchouc");
 
   const refreshed = await context.newPage();
   await refreshed.goto("/");
-  await expect(primary(refreshed)).toHaveText("Continuer ma mission");
+  await expect(primary(refreshed)).toHaveAttribute("aria-label", "Continuer ma mission");
   await primary(refreshed).click();
   await expect(refreshed.locator(".mission-note")).toContainText("caoutchouc");
   await refreshed.getByRole("button", { name: "L'étrille" }).click();
@@ -63,7 +70,9 @@ test("reprend chaque étape et accorde la rosette une seule fois", async ({ page
   await primary(refreshed).click();
   await expect(refreshed.getByRole("heading", { name: "Tu as gagné la rosette de pansage !" })).toBeVisible();
   await refreshed.getByRole("button", { name: "Retour à l’accueil" }).click();
-  await expect(refreshed.getByText("2 / 9 rosettes")).toBeVisible();
+  await mainMenu(refreshed).getByRole("button", { name: "Moi" }).click();
+  await expect(refreshed.locator(".me-stats")).toContainText("2 / 9 rosettes");
+  await mainMenu(refreshed).getByRole("button", { name: "Parcours" }).click();
   await refreshed.getByRole("button", { name: "Voir ma rosette" }).click();
   await expect(refreshed.locator("#fers-n")).toHaveText("13");
   await refreshed.getByRole("button", { name: "Apprendre à mener mon poney" }).click();
@@ -72,8 +81,10 @@ test("reprend chaque étape et accorde la rosette une seule fois", async ({ page
 
 test("importe les profils dans un autre navigateur et ne remplace pas une partie", async ({ page, browser }) => {
   await begin(page);
-  await primary(page).click();
+  await newMission(page).click();
   await page.getByRole("button", { name: "L'étrille" }).click();
+  await page.getByRole("button", { name: "Parcours", exact: true }).click();
+  await mainMenu(page).getByRole("button", { name: "Moi" }).click();
   await page.getByRole("button", { name: /Changer de joueur/ }).click();
   await page.getByText("Sauvegardes et changement d’appareil").click();
   const downloadPromise = page.waitForEvent("download");
@@ -91,7 +102,7 @@ test("importe les profils dans un autre navigateur et ne remplace pas une partie
     await file.setInputFiles(path!);
     await expect(tablet.getByRole("status").filter({ hasText: "Ces profils sont déjà présents." })).toBeVisible();
     await tablet.getByRole("button", { name: /Léa.*12 fers/ }).click();
-    await expect(primary(tablet)).toHaveText("Continuer ma mission");
+    await expect(primary(tablet)).toHaveAttribute("aria-label", "Continuer ma mission");
     await primary(tablet).click();
     await expect(tablet.getByRole("heading", { name: "Fais de petits ronds sur l’épaule." })).toBeVisible();
   } finally {
@@ -106,7 +117,7 @@ test("le jeu reste utilisable hors connexion après le premier chargement", asyn
   await context.setOffline(true);
   await page.reload();
   await expect(primary(page)).toBeVisible();
-  await primary(page).click();
+  await newMission(page).click();
   await expect(page.getByRole("heading", { name: /Quelle brosse décolle la boue/ })).toBeVisible();
   await page.getByRole("button", { name: "L'étrille" }).click();
   await page.getByRole("button", { name: "Frotter en petits ronds" }).click();
@@ -115,11 +126,12 @@ test("le jeu reste utilisable hors connexion après le premier chargement", asyn
 
 test("ouvre les fiches existantes et revient à la bonne leçon", async ({ page }) => {
   await begin(page);
-  const progress = page.getByRole("progressbar", { name: "Rosettes gagnées" });
-  await expect(progress).toHaveAttribute("aria-valuenow", "1");
-  await expect(progress.locator("span")).toHaveCSS("transform", "matrix(0.111111, 0, 0, 1, 0, 0)");
+  const progress = page.getByRole("progressbar", { name: "Préparation au Galop 1" });
+  await expect(progress).toHaveAttribute("aria-valuenow", "6");
+  await expect(progress.locator("circle").last()).toHaveAttribute("stroke-dashoffset", "94");
 
-  await page.getByRole("button", { name: "Fiches de révision" }).click();
+  await mainMenu(page).getByRole("button", { name: "Fiches" }).click();
+  await expect(mainMenu(page).getByRole("button", { name: "Fiches" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { name: "Fiches de révision" })).toBeFocused();
   await expect(page.getByRole("button", { name: "Imprimer les fiches" })).toBeVisible();
   await page.getByRole("button", { name: "Revoir la leçon Le pansage" }).click();
@@ -138,6 +150,7 @@ test("la balade garde ses contrôles pédagogiques sans WebGL", async ({ page })
     });
   });
   await begin(page);
+  await mainMenu(page).getByRole("button", { name: "Jeux" }).click();
   await page.getByRole("button", { name: /Balade en 3D/ }).click();
   await expect(page.getByRole("status").filter({ hasText: "La 3D est indisponible" })).toBeVisible();
   await page.getByRole("button", { name: "Trot", exact: true }).click();
@@ -153,13 +166,13 @@ test.describe("animations activées", () => {
     await page.addInitScript(() => {
       const animate = Element.prototype.animate;
       Element.prototype.animate = function (...args) {
-        if (this.matches(".hero-meter > span, .stage h2")) this.setAttribute("data-test-animated", "");
+        if (this.matches(".home-ready .ring circle:last-of-type, .stage h2")) this.setAttribute("data-test-animated", "");
         return Reflect.apply(animate, this, args);
       };
     });
     await begin(page);
-    await expect(page.locator(".hero-meter > span")).toHaveAttribute("data-test-animated", "");
-    await primary(page).click();
+    await expect(page.locator(".home-ready .ring circle:last-of-type")).toHaveAttribute("data-test-animated", "");
+    await newMission(page).click();
     await expect(page.locator(".stage h2")).toHaveAttribute("data-test-animated", "");
   });
 
@@ -169,6 +182,7 @@ test.describe("animations activées", () => {
     test.skip(!webgl, "Ce navigateur de test ne fournit pas WebGL 2.");
     const errors: Error[] = [];
     page.on("pageerror", error => errors.push(error));
+    await mainMenu(page).getByRole("button", { name: "Jeux" }).click();
     await page.getByRole("button", { name: /Balade en 3D/ }).click();
     await expect(page.getByRole("img", { name: "Une cavalière et son poney dans la carrière" })).toBeVisible();
     await page.getByRole("button", { name: "Galop", exact: true }).click();
@@ -182,4 +196,19 @@ test.describe("animations activées", () => {
     await expect(page.locator(".three-box canvas")).toHaveCount(0);
     expect(errors).toEqual([]);
   });
+});
+
+test("retrouve la carte, le parcours alterné et les quatre onglets sur téléphone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByLabel("Quel est ton prénom ?").fill("Camille");
+  await page.getByRole("button", { name: "En selle !" }).click();
+
+  await expect(page.locator(".home-card")).toHaveCSS("background-color", "rgb(31, 107, 76)");
+  await expect(primary(page)).toHaveAttribute("aria-label", "Le corps du cheval");
+  await expect(page.locator(".duo-tiles button")).toHaveCount(2);
+  await expect(page.locator(".route-stop").nth(1)).toHaveClass(/right/);
+  await expect(mainMenu(page).getByRole("button")).toHaveText(["Parcours", "Jeux", "Fiches", "Moi"]);
+  await expect(mainMenu(page)).toHaveCSS("position", "fixed");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 });

@@ -26,13 +26,9 @@ export function animateFeedback(element: HTMLElement) {
   animate(element, { opacity: [0.45, 1], transform: ["translateY(7px)", "none"] }, transition);
 }
 
-export function animateProgress(element: HTMLElement, ratio: number) {
-  const target = `scaleX(${ratio})`;
-  if (reducedMotion()) {
-    element.style.transform = target;
-    return;
-  }
-  const animation = animate(element, { transform: ["scaleX(0)", target] }, {
+export function animateReadiness(arc: SVGCircleElement, percent: number) {
+  if (percent === 0 || reducedMotion()) return;
+  const animation = animate(arc, { strokeDashoffset: [100, 100 - percent] }, {
     duration: 0.48,
     ease: "easeOut",
   });

@@ -1,5 +1,5 @@
 import { animateFeedback, animateHorseshoe, animateScreen, reducedMotion } from "../animations";
-import { mountHome, mountRevisionSheets, unmountScreen } from "../ui";
+import { mountClubNavigation, mountHome, mountRevisionSheets, unmountScreen } from "../ui";
 import { gaitQ, gaitQuestionVisual, pauseGait, scene, seekFootfall, showFootfall, startHooves, stopHooves, updateGaitPlayer } from "./gaits.js";
 import { LEGACY_KEY, activePlayer, backupControls, choosePlayer, exportProfiles, importProfiles, openPlayer, prog, readStorage, refreshPlayers, saveProg, sessionPlayer } from "./progress.js";
 import { $, ALL_ROBES, ART, BASIC_ROBES, BOXES, MATERIEL, PARTS, ROBES, TOOL, TRUNK, UID, art, cap, esc, horse, pick, resumeDrawingIds, rnd, shuffle } from "./illustrations.js";
@@ -143,6 +143,7 @@ function renderPlayers() {
   const { players, legacyClaimed } = refreshPlayers();
   const previous = !legacyClaimed && readStorage(LEGACY_KEY);
   unmountScreen();
+  $("#app").classList.remove("has-tabs");
   $("#app").innerHTML = `
     <div class="top"><span class="logo">Mon Galop 1</span>
       ${activePlayer ? '<button class="btn" data-act="home">Retour au parcours</button>' : ""}
@@ -169,12 +170,15 @@ function renderPlayers() {
   window.scrollTo(0, 0);
 }
 
-function header() {
+function soundButton() {
+  return `<button class="btn round" data-act="sound" aria-label="${prog.sound ? "Couper les sons" : "Remettre les sons"}" title="Sons">${ICON_NOTE(prog.sound)}</button>`;
+}
+
+function header(compact = false) {
   return `<div class="top">
-    <button class="logo" data-act="home" aria-label="Retour à l'accueil"><span class="avatar">${miniPony()}</span> Mon Galop 1</button>
+    <button class="logo" data-act="home" aria-label="Mon Galop 1 · parcours"><span class="avatar">${miniPony()}</span><span class="logo-title"><small>Bonjour ${esc(activePlayer.name)}</small>Mon Galop 1</span></button>
     <div class="top-r">
-      <button class="btn player-switch" data-act="players" aria-label="Changer de joueur · ${esc(activePlayer.name)}">${esc(activePlayer.name)}</button>
-      <button class="btn round" data-act="sound" aria-label="${prog.sound ? "Couper les sons" : "Remettre les sons"}" title="Sons">${ICON_NOTE(prog.sound)}</button>
+      ${compact ? "" : soundButton()}
       <span class="fers" id="fers" title="Tes fers à cheval">${ICON_FER}<span id="fers-n">${prog.fers}</span></span>
     </div></div>`;
 }
@@ -182,6 +186,7 @@ function shell(title, inner, speakText, dotsHtml, color) {
   const previousHeading = $(".stage h2")?.textContent;
   stopRide();
   $("#app").style.setProperty("--tc", color || "#2c7a56");
+  $("#app").classList.remove("has-tabs");
   unmountScreen();
   $("#app").innerHTML = `${header()}
     <div class="bar">
@@ -220,97 +225,189 @@ function stepProgress(label, step, total) {
   </div>`;
 }
 
-function renderHome() {
-  stopRide(); S = null; L = null; hush();
-  const topics = THEMES.filter(t => !t.exam);
-  const next = topics.find(t => !earned(t.id));
-  const exam = THEMES.find(t => t.exam);
-  const objectives = OBJ.flatMap(([, list]) => list).filter(([key]) => prog.obj[key]).length;
-  const mistakes = (prog.mistakes || []).length;
-  const challenge = dailyStatus();
-  const topic = THEMES.find(t => t.id === prog.activity?.id);
-  const lesson = topic || next || exam;
-  const lessonAction = topic && ["lesson", "start"].includes(prog.activity.action)
-    ? prog.activity.action : !lesson.exam && !prog.lu[lesson.id] ? "lesson" : "start";
-  const dailyLabel = { resume: "Reprendre mon défi du jour", done: "Voir mon défi terminé", new: "Défi du jour" }[challenge];
-  const mission = prog.groomMission;
-  const missionInProgress = mission && (!mission.finished || !mission.seen);
-  const resumeDaily = !missionInProgress && challenge === "resume";
-  const resumeActivity = !missionInProgress && !resumeDaily && (mission?.finished || !!topic);
-  const primary = resumeDaily ? { action: "daily", label: "Continuer mon défi" }
-    : resumeActivity ? { action: lessonAction, lesson: lesson.id, label: lesson.exam ? "Faire l’examen blanc" : "Continuer mon parcours" }
-    : { action: "groom-mission", label: missionInProgress ? "Continuer ma mission" : "Commencer ma mission" };
-  const detail = resumeDaily ? "Ton défi du jour est en cours."
-    : resumeActivity ? lesson.name
-    : mission?.finished ? "Ta rosette de pansage t’attend." : "Prépare ton poney pour la reprise.";
-  const bookmark = topic && !resumeActivity
-    ? { action: lessonAction, lesson: lesson.id, label: "Reprendre · " + topic.name } : undefined;
+function mountNavigation(active) {
+  mountClubNavigation($("#galop-tabs"), active);
+}
 
+const navigationSlot = '<div id="galop-tabs"></div>';
+const ICON_FLAME = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z" fill="#ff7a2f"/><path d="M12 12c.6 1.8 2.5 2.6 2.5 4.6a2.5 2.5 0 0 1-5 0c0-1.3.8-2 1.5-2.6.1 1 .5 1.4 1 1.4 0-1.2-.4-2.2 0-3.4z" fill="#ffd34d"/></svg>`;
+const ICON_BOLT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#f2b33d" stroke="#8a5a00" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+
+function dailyTiles(status) {
+  const detail = { new: "3 questions · jusqu’à 3 fers", resume: "Partie en cours", done: "Fait aujourd’hui" }[status];
+  return `<div class="duo-tiles">
+    <button class="fun-tile daily" data-act="daily" style="--tc:#ff7a2f"><span class="fun-ico">${ICON_FLAME}</span><b>Défi du jour</b><small>${detail}</small></button>
+    <button class="fun-tile" data-act="blitz" style="--tc:#e9a100"><span class="fun-ico">${ICON_BOLT}</span><b>Défi éclair</b><small>60 s · record ${prog.blitzBest || 0}</small></button>
+  </div>`;
+}
+
+function scoreFraction(id) {
+  const best = prog.best[id];
+  return best?.t > 0 ? Math.min(1, Math.max(0, best.s / best.t)) : 0;
+}
+
+function objectiveCounts() {
+  const keys = OBJ.flatMap(([, list]) => list.map(([key]) => key));
+  return { total: keys.length, done: keys.filter(key => prog.obj[key]).length };
+}
+
+function readiness(topics) {
+  const quiz = topics.reduce((sum, topic) => sum + Math.min(1, scoreFraction(topic.id) / .8), 0) / topics.length;
+  const exam = Math.min(1, scoreFraction("examen") / .8);
+  const lessons = topics.filter(topic => prog.lu[topic.id]).length / topics.length;
+  const objectives = objectiveCounts();
+  return Math.round((quiz * .45 + exam * .15 + objectives.done / objectives.total * .25 + lessons * .15) * 100);
+}
+
+function continuation(topics, exam, daily) {
+  const mission = prog.groomMission;
+  if (mission && (!mission.finished || !mission.seen)) {
+    return { action: "groom-mission", title: "Continuer ma mission", subtitle: "Pansage" };
+  }
+  if (daily === "resume") return { action: "daily", title: "Continuer mon défi", subtitle: "Défi du jour" };
+  const saved = prog.activity;
+  const currentTopic = THEMES.find(topic => topic.id === saved?.id);
+  const examAvailable = topics.every(topic => earned(topic.id)) && !earned(exam.id);
+  const nextLesson = topics.find(topic => !prog.lu[topic.id]);
+  const next = currentTopic || (examAvailable ? exam
+    : nextLesson || topics.reduce((weakest, topic) =>
+      scoreFraction(topic.id) < scoreFraction(weakest.id) ? topic : weakest));
+  const action = currentTopic && ["lesson", "start"].includes(saved.action) ? saved.action
+    : !next.exam && !prog.lu[next.id] ? "lesson" : "start";
+  const label = action === "lesson" ? "J’apprends" : "Je m’entraîne";
+  const subtitle = next.exam ? "Continuer · Dernière étape" : `Continuer · Étape ${topics.indexOf(next) + 1} · ${label}`;
+  return { action, title: next.name, subtitle, lesson: next.id };
+}
+
+function renderHome() {
+  stopRide();
+  resetActivity();
+  hush();
+  const topics = THEMES.filter(topic => !topic.exam);
+  const exam = THEMES.find(topic => topic.exam);
+  const daily = dailyStatus();
+  const primary = continuation(topics, exam, daily);
+  const activeTopic = primary.lesson || topics.find(topic => !earned(topic.id))?.id || exam.id;
   unmountScreen();
-  $("#app").innerHTML = `${header()}
+  const app = $("#app");
+  app.classList.add("has-tabs");
+  app.style.setProperty("--tc", "#216347");
+  app.innerHTML = `${header(true)}
     <div id="galop-home"></div>
-    <section class="quick" aria-label="Réviser">
-      <button class="quick-card" data-act="express"><span class="quick-mark express-mark" aria-hidden="true">✦</span><span><b>Révision express</b><small>${prog.attempts.express ? "Reprendre la série" : "5 questions, à ton rythme"}</small></span></button>
-      <button class="quick-card" data-act="mistakes"><span class="quick-mark review-mark" aria-hidden="true">↻</span><span><b>Mes erreurs</b><small>${prog.attempts.erreurs ? "Reprendre la révision" : mistakes ? `${mistakes} à revoir` : "Retrouve tes questions difficiles"}</small></span></button>
-      <button class="quick-card" data-act="ride3d"><span class="quick-mark ride-mark" aria-hidden="true">${MAP_ICON.acheval()}</span><span><b>Balade en 3D</b><small>Observe les trois allures</small></span></button>
-    </section>
+    ${dailyTiles(daily)}
     <section class="route" aria-labelledby="route-title">
       <h2 class="section-title" id="route-title">Mon parcours</h2>
+      <div class="club-route">
+        ${THEMES.map((topic, index) => topicCard(topic, index, topic.id === activeTopic)).join("")}
+      </div>
       ${groomMissionCard()}
-      <div class="map">
-        ${topics.map(t => topicCard(t, t === next)).join("")}
-      </div>
-      ${topicCard(exam, !next)}
     </section>
-    <section class="extras" aria-labelledby="extras-title">
-      <h2 class="section-title" id="extras-title">Au club</h2>
-      <div class="fun-row">
-        ${factCard()}
-        <button class="fun-tile" data-act="blitz" style="--tc:#cb882e"><span class="fun-ico bolt" aria-hidden="true">⚡</span><b>Défi éclair</b><small>Record : ${prog.blitzBest || 0}</small></button>
-        <button class="fun-tile" data-act="album" style="--tc:#d26b66"><span class="fun-ico" aria-hidden="true">${rosette(true)}</span><b>Mon album</b><small>${STICKERS.filter(x => x.ok()).length} / ${STICKERS.length} autocollants</small></button>
-        <button class="fun-tile" data-act="dico" style="--tc:#5b8ec0"><span class="fun-ico" aria-hidden="true">${art("selle")}</span><b>Mon petit dico</b><small>${DICO.length} mots du Galop 1</small></button>
-      </div>
-      <p class="rider-level"><b>${level().name}</b>${level().next ? ` · Encore ${level().next.at - prog.fers} fers pour le niveau suivant` : ""}</p>
-    </section>
-    <footer class="parent">Ta progression est enregistrée dans ce navigateur. <button class="footer-link" data-act="players">Transférer une sauvegarde</button> Ton moniteur t'accompagne pour les exercices avec un cheval. <a class="source-link" href="${FFE_GUIDE}">Programme de la FFE</a></footer>`;
-  const earnedRosettes = topics.filter(t => earned(t.id)).length + Number(!!mission?.finished);
+    <footer class="parent">Ta progression est enregistrée dans ce navigateur. Ton moniteur t’accompagne pour les exercices avec un cheval. <a class="source-link" href="${FFE_GUIDE}">Programme de la FFE</a></footer>
+    ${navigationSlot}`;
   mountHome($("#galop-home"), {
-    player: activePlayer.name, pony: myName(), scene: scene("arret", myColors(), [], { wide: true }),
-    rosette: rosette(earnedRosettes > 0), earned: earnedRosettes, total: topics.length + 1,
-    detail, primary, bookmark, dailyLabel, objectives
+    pony: myName(), scene: scene("pas", myColors()), readiness: readiness(topics), primary
   });
+  mountNavigation("home");
   window.scrollTo(0, 0);
   playerEffect(checkStickers, 600);
 }
 
-function topicCard(t, active) {
-  const best = prog.best[t.id];
-  const attempt = prog.attempts[t.id];
-  const pendingLesson = !prog.lu[t.id] && prog.pages[t.id] > 0;
-  const status = attempt ? "Entraînement en cours" : earned(t.id) ? "Rosette gagnée" : best ? `Meilleur score : ${best.s} / ${best.t}` : prog.lu[t.id] ? "Leçon lue" : active ? "À faire ensuite" : "";
-  return `<article class="stop ${t.exam ? "exam" : ""} ${active ? "current-stop" : ""}" style="--tc:${THEME_COLOR[t.id]}">
-    <div class="stop-head">
-      <div class="medal" aria-hidden="true">${MAP_ICON[t.id]()}</div>
-      <div><h3>${esc(t.name)}</h3><p>${esc(t.desc)}</p></div>
+function topicCard(topic, index, active) {
+  const best = prog.best[topic.id];
+  const won = earned(topic.id);
+  const attempt = prog.attempts[topic.id];
+  const lessonRead = prog.lu[topic.id];
+  const pendingLesson = !lessonRead && prog.pages[topic.id] > 0;
+  const status = attempt ? "Entraînement en cours" : best ? `Meilleur : ${best.s} / ${best.t}` : "Pas encore joué";
+  const lessonLabel = pendingLesson ? "Reprendre la leçon" : "J’apprends";
+  const gameLabel = attempt ? (topic.exam ? "Reprendre l’examen" : "Reprendre le jeu")
+    : (topic.exam ? "Je passe l’examen" : "Je m’entraîne");
+  const reverse = index % 2 === 1;
+  return `<article class="route-stop ${reverse ? "right" : ""} ${topic.exam ? "exam" : ""}" style="--tc:${THEME_COLOR[topic.id]}">
+    <div class="route-medal ${won ? "won" : ""} ${active ? "next" : ""}" aria-hidden="true">
+      <div class="route-illustration">${MAP_ICON[topic.id]()}</div>${active ? '<span class="route-here">À toi !</span>' : ""}
     </div>
-    ${status ? `<p class="topic-status">${earned(t.id) ? rosette(true) : ""}${status}</p>` : ""}
-    <div class="acts">
-      ${t.exam ? `<button class="btn" data-act="guide">Comment ça se passe ?</button>`
-        : `<button class="btn" data-act="lesson" data-id="${t.id}" ${pendingLesson ? "data-resume" : ""} aria-label="${pendingLesson ? "Reprendre la leçon" : "J'apprends"} · ${esc(t.name)}">${pendingLesson ? "Reprendre la leçon" : "J'apprends"}</button>`}
-      <button class="btn main" data-act="start" data-id="${t.id}" aria-label="${attempt ? "Reprendre" : t.exam ? "Faire" : "Je m'entraîne"} · ${esc(t.name)}">${attempt ? t.exam ? "Reprendre l'examen" : "Reprendre le jeu" : t.exam ? "Faire l'examen blanc" : "Je m'entraîne"}</button>
+    <div class="stop-card">
+      <span class="step">${topic.exam ? "Dernière étape" : `Étape ${index + 1}`}</span>
+      <h3>${esc(topic.name)}</h3><p>${esc(topic.desc)}</p>
+      <div class="route-state">${rosette(won)}<span>${status}</span>${lessonRead ? '<span class="route-read">✓ Leçon lue</span>' : ""}</div>
+      <div class="meter mini" aria-hidden="true"><span style="width:${Math.round(scoreFraction(topic.id) * 100)}%"></span></div>
+      <div class="acts">
+        ${topic.exam ? '<button class="btn" data-act="guide">Comment ça se passe ?</button>'
+          : `<button class="btn" data-act="lesson" data-id="${topic.id}" ${pendingLesson ? "data-resume" : ""} aria-label="${lessonLabel} · ${esc(topic.name)}">${lessonLabel}</button>`}
+        <button class="btn main" data-act="start" data-id="${topic.id}" aria-label="${gameLabel} · ${esc(topic.name)}">${gameLabel}</button>
+      </div>
     </div>
-  </article>`;
+  </article>${topic.exam ? "" : `<svg class="route-link" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="${reverse ? "M80 0 C80 26 20 14 20 40" : "M20 0 C20 26 80 14 80 40"}" fill="none" stroke="var(--brand)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`}`;
 }
 
-
-function renderRevisionSheets() {
+function hubShell(title, inner, active) {
   hush();
   resetActivity();
-  shell("Fiches de révision", `
-    <h2 class="prompt">Fiches de révision</h2>
+  stopRide();
+  unmountScreen();
+  const app = $("#app");
+  app.classList.add("has-tabs");
+  app.style.setProperty("--tc", "#216347");
+  app.innerHTML = `${header(true)}<h1 class="hub-title" tabindex="-1">${esc(title)}</h1>${inner}${navigationSlot}`;
+  current.speak = title;
+  mountNavigation(active);
+  $(".hub-title").focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+function clubTile(action, icon, title, detail, color) {
+  return `<button class="fun-tile" data-act="${action}" style="--tc:${color}"><span class="fun-ico" aria-hidden="true">${icon}</span><b>${esc(title)}</b><small>${esc(detail)}</small></button>`;
+}
+
+function renderGames() {
+  const mistakes = (prog.mistakes || []).length;
+  hubShell("Jeux", `
+    ${dailyTiles(dailyStatus())}
+    <div class="hub-grid">
+      ${clubTile("express", rosette(true), "Révision express", prog.attempts.express ? "Reprendre la série" : "5 questions, à ton rythme", "#b58218")}
+      ${clubTile("mistakes", art("etrille"), "Mes erreurs", mistakes ? `${mistakes} à revoir` : "Aucune erreur à revoir", "#9b59b6")}
+      ${clubTile("ride3d", art("selle"), "Balade en 3D", "Ton poney au pas, au trot et au galop", "#e0484a")}
+    </div>
+    ${groomMissionCard()}
+    <h2 class="section-title">S’entraîner par thème</h2>
+    <div class="theme-list">${THEMES.map((topic, index) => {
+      const best = prog.best[topic.id];
+      return `<button class="theme-row" data-act="start" data-id="${topic.id}" style="--tc:${THEME_COLOR[topic.id]}">
+        <span class="theme-dot" aria-hidden="true">${earned(topic.id) ? "✓" : index + 1}</span>
+        <span>${esc(topic.name)}</span>${best ? `<small>${best.s} / ${best.t}</small>` : ""}
+      </button>`;
+    }).join("")}</div>`, "games");
+}
+
+function renderProfile() {
+  const topics = THEMES.filter(topic => !topic.exam);
+  const rosettes = topics.filter(topic => earned(topic.id)).length + Number(!!prog.groomMission?.finished);
+  const objectives = objectiveCounts();
+  const rank = level();
+  hubShell("Moi", `
+    <section class="me-card">
+      <div class="pony-big">${miniPony()}</div>
+      <div class="me-txt"><b>${esc(activePlayer.name)}</b><span>${esc(myName())} · ${rank.name}</span>
+        ${rank.next ? `<div class="meter" aria-hidden="true"><span style="width:${rank.pct}%"></span></div><small>Encore ${rank.next.at - prog.fers} fers pour le niveau suivant</small>` : "<small>Niveau maximum !</small>"}</div>
+    </section>
+    <div class="me-stats"><span>${rosette(rosettes > 0)}<b>${rosettes} / ${topics.length + 1}</b> rosettes</span><span>${ICON_FER}<b>${prog.fers}</b> fers</span></div>
+    <div class="hub-grid">
+      ${clubTile("pony", miniPony(), "Mon poney", "Sa robe et son nom", "#b5652f")}
+      ${clubTile("album", rosette(true), "Mon album", `${STICKERS.filter(sticker => sticker.ok()).length} / ${STICKERS.length} autocollants`, "#d26b66")}
+      ${clubTile("obj", art("curepied"), "Mes objectifs", `${objectives.done} / ${objectives.total} cochés`, "#2c7a56")}
+      ${clubTile("saved-answers", art("peigne"), "Mes réponses", "Retrouver mes essais", "#9b59b6")}
+      ${clubTile("dico", art("selle"), "Mon petit dico", `${DICO.length} mots du Galop 1`, "#2e86de")}
+      ${clubTile("players", art("longe"), "Changer de joueur", "Profils et sauvegardes", "#557063")}
+    </div>
+    <div class="row-start"><span class="profile-sound">Sons du jeu ${soundButton()}</span></div>
+    ${factCard()}`, "profile");
+}
+
+function renderRevisionSheets() {
+  hubShell("Fiches de révision", `
     <div class="row-start revision-actions"><button class="btn" data-act="print-sheets">Imprimer les fiches</button></div>
-    <div id="galop-revision"></div>
-  `, "Fiches de révision. Choisis une fiche pour l’écouter.");
+    <div id="galop-revision"></div>`, "revision-sheets");
   mountRevisionSheets($("#galop-revision"), speak, canSpeak);
 }
 
@@ -772,7 +869,7 @@ function renderEnd() {
     : win ? t.exam ? "Examen blanc réussi ! Montre à ton moniteur ce que tu sais faire au club." : "Tu as gagné la rosette de ce thème !"
     : `Pour gagner la rosette, il faut au moins ${Math.ceil(total * 0.8)} bonnes réponses.`;
   const stars = score / total >= .95 ? 3 : score / total >= .8 ? 2 : score / total >= .5 ? 1 : 0;
-  stageShell(`<div class="end">
+  stageShell(`<div class="end ${win ? "victory" : ""}">
       <div class="end-hero"><div class="pony-big ${win ? "nod" : ""}">${miniPony()}</div><div class="${win ? "motion-rosette" : ""}">${rosette(win, "big-rosette")}</div></div>
       <div class="stars" aria-label="${stars} étoiles sur 3">${[0, 1, 2].map(i => `<span class="star ${i < stars ? "on" : ""}" style="animation-delay:${.3 + i * .25}s">★</span>`).join("")}</div>
       <div class="score">${score} / ${total}</div>
@@ -1394,6 +1491,8 @@ document.addEventListener("click", e => {
   if (a === "players") renderPlayers();
   else if (a === "select-player") openPlayer(refreshPlayers().players.find(player => player.id === b.dataset.id));
   else if (a === "home") renderHome();
+  else if (a === "games") renderGames();
+  else if (a === "profile") renderProfile();
   else if (a === "export-profiles") exportProfiles();
   else if (a === "groom-mission") startGroomMission();
   else if (a === "groom-mission-tool") selectMissionTool(b.dataset.id);

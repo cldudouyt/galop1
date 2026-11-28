@@ -1,4 +1,5 @@
 import "./styles.css";
+import "./club-layout.css";
 import { startGalop } from "./game/app.js";
 
 startGalop();
