@@ -440,6 +440,17 @@ body { background-image: radial-gradient(var(--dot) 1.6px, transparent 1.8px); b
 .pony-big.nod svg { animation: nod .55s ease-in-out 3; transform-origin: 60% 80%; }
 .meter.mini { height: 8px; }
 .meter.mini span { background: var(--tc, var(--brand)); }
+/* --- Produit : jauge, série, défi du jour, accueil --- */
+.ready { display: flex; align-items: center; gap: 12px; background: var(--surface-2); border-radius: 18px; padding: 10px 12px; }
+.hero .ready .ring, .ready .ring { width: 84px; height: 84px; flex: none; }
+.ready-txt { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0; }
+.ready-txt b { font-family: var(--f-display); font-size: 18px; line-height: 1.2; }
+.flame { display: inline-flex; align-items: center; gap: 4px; background: #fff1e6; color: #b3470b; border-radius: 999px; padding: 4px 12px 2px 8px; font: 800 20px var(--f-display); }
+.flame svg { width: 24px; height: 24px; }
+.fun-tile.daily.done { opacity: .75; }
+.fun-row { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; }
+.onboard { gap: 14px; }
+.onboard .robe-pick { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -1398,6 +1409,7 @@ function header() {
     <button class="logo" data-act="home" aria-label="Retour à l'accueil"><span class="avatar">${miniPony()}</span> Mon Galop 1</button>
     <div class="top-r">
       <button class="btn round" data-act="sound" aria-label="${prog.sound ? "Couper les sons" : "Remettre les sons"}" title="Sons">${ICON_NOTE(prog.sound)}</button>
+      ${streak() ? `<span class="flame" title="Jours de suite">${ICON_FLAME}<b>${streak()}</b></span>` : ""}
       <span class="fers" id="fers" title="Tes fers à cheval">${ICON_FER}<span id="fers-n">${prog.fers}</span></span>
     </div></div>`;
 }
@@ -1433,8 +1445,9 @@ function renderHome() {
   $("#app").innerHTML = `${header()}
     <section class="hero">
       <div class="hero-txt">
-        <h1>Prête pour ton Galop 1 ?</h1>
+        <h1>Prête pour ton Galop 1${prog.rider ? ", " + esc(prog.rider) : ""} ?</h1>
         <p>Suis le parcours, étape par étape. Dans chaque étape : <b>J'apprends</b>, puis <b>Je m'entraîne</b> pour gagner des fers à cheval et des rosettes.</p>
+        ${readyCard()}
         <div class="hero-stats"><span>${rosette(done > 0)} ${done} / ${THEMES.length - 1} rosettes</span><span>${ICON_FER} ${prog.fers} fers</span></div>
         <div class="lvl"><b>${level().name}</b>${level().next ? `<div class="meter"><span style="width:${level().pct}%"></span></div><small>Encore ${level().next.at - prog.fers} fers pour devenir « ${level().next.name} »</small>` : "<small>Niveau maximum !</small>"}</div>
         <div class="row-start">
@@ -1448,6 +1461,7 @@ function renderHome() {
     </section>
     <div class="fun-row">
       ${factCard()}
+      <button class="fun-tile daily ${dailyDone() ? "done" : ""}" data-act="daily" style="--tc:#ff7a2f"><span class="fun-ico">${ICON_FLAME}</span><b>Défi du jour</b><small>${dailyDone() ? "Fait aujourd'hui ✓" : "5 questions · +3 fers bonus"}</small></button>
       <button class="fun-tile" data-act="blitz" style="--tc:#e9a100"><span class="fun-ico bolt" aria-hidden="true">⚡</span><b>Défi éclair</b><small>Record : ${prog.blitzBest || 0}</small></button>
       <button class="fun-tile" data-act="mistakes" style="--tc:#9b59b6"><span class="fun-ico">${art("etrille")}</span><b>Mes erreurs</b><small>${(prog.mistakes || []).length} à revoir</small></button>
       <button class="fun-tile" data-act="album" style="--tc:#e0484a"><span class="fun-ico">${rosette(true)}</span><b>Mon album</b><small>${STICKERS.filter(x => x.ok()).length} / ${STICKERS.length} autocollants</small></button>
@@ -1560,7 +1574,7 @@ function renderRound() {
 }
 function gain(n = 1, from) {
   const lv0 = level().i;
-  S.score += n; prog.fers += n; saveProg();
+  S.score += n; prog.fers += n; markActive(); saveProg();
   if (level().i > lv0) setTimeout(levelUp, 900);
   flyFer(from);
   setTimeout(() => {
@@ -1570,7 +1584,7 @@ function gain(n = 1, from) {
   }, reduced() ? 0 : 750);
 }
 function feedback(ok, explain, fer = true) {
-  const praise = ["Bravo !", "Super !", "Génial !", "Bien joué !", "Trop fort !"][Math.floor(Math.random() * 5)];
+  const praise = ["Bravo", "Super", "Génial", "Bien joué", "Trop fort"][Math.floor(Math.random() * 5)] + (prog.rider && Math.random() < .6 ? " " + esc(prog.rider) : "") + " !";
   const streak = ok && S && S.streak >= 3 ? `<span class="streak">Série de ${S.streak} !</span>` : "";
   return `<div class="feedback ${ok ? "good" : "bad"}" role="status">
     <div class="fb-row">${mascot(ok)}<div class="fb-txt">
@@ -1862,7 +1876,8 @@ function renderEnd() {
   if (!t.custom && (!prev || score / total > prev.s / prev.t)) prog.best[t.id] = { s: score, t: total };
   saveProg();
   const win = score / total >= 0.8;
-  const msg = t.custom ? (score === total ? "Toutes tes erreurs sont corrigées !" : `Encore ${total - score} question${total - score > 1 ? "s" : ""} à retravailler. Elles restent dans « Mes erreurs ».`) : win ? (t.exam ? "Tu as réussi l'examen blanc ! Tu es prête pour le vrai Galop 1." : "Tu as gagné la rosette de ce thème !")
+  if (t.daily && !dailyDone()) { prog.dailyDone = today(); if (score >= 3) { prog.fers += 3; markActive(); } saveProg(); }
+  const msg = t.daily ? (score >= 3 ? `Défi du jour réussi : +3 fers bonus ! Série : ${streak()} jour${streak() > 1 ? "s" : ""} de suite.` : "Défi du jour terminé. Reviens demain pour un nouveau défi !") : t.custom ? (score === total ? "Toutes tes erreurs sont corrigées !" : `Encore ${total - score} question${total - score > 1 ? "s" : ""} à retravailler. Elles restent dans « Mes erreurs ».`) : win ? (t.exam ? "Tu as réussi l'examen blanc ! Tu es prête pour le vrai Galop 1." : "Tu as gagné la rosette de ce thème !")
                   : `Encore un petit effort : il faut ${Math.ceil(total * 0.8)} bonnes réponses pour la rosette.`;
   const stars = score / total >= .95 ? 3 : score / total >= .8 ? 2 : score / total >= .5 ? 1 : 0;
   stageShell(`<div class="end">
@@ -1873,7 +1888,7 @@ function renderEnd() {
       <p>${esc(msg)}</p>
       <div class="actions">
         ${LESSONS[t.id] && !win ? `<button class="btn big" data-act="lesson" data-id="${t.id}">Revoir la leçon</button>` : ""}
-        <button class="btn big" data-act="${t.custom ? "mistakes" : "start"}" data-id="${t.id}">Rejouer</button>
+        ${t.daily ? "" : `<button class="btn big" data-act="${t.custom ? "mistakes" : "start"}" data-id="${t.id}">Rejouer</button>`}
         <button class="btn main big" data-act="home">Suite du parcours</button></div>
     </div>`, `${score} sur ${total}. ${msg}`);
   document.querySelector(".dots").innerHTML = S.rounds.map(() => `<span class="dot done"></span>`).join("");
@@ -2164,7 +2179,7 @@ function setGait3(g) {
 /* =========================================================
    Design enfant : couleurs d'étapes, mascotte
    ========================================================= */
-const THEME_COLOR = { corps: "#e8743b", robes: "#9b59b6", materiel: "#2e86de", pansage: "#13a389", securite: "#e0484a", acheval: "#e9a100", vie: "#3aa756", examen: "#2c7a56" };
+const THEME_COLOR = { jour: "#ff7a2f", corps: "#e8743b", robes: "#9b59b6", materiel: "#2e86de", pansage: "#13a389", securite: "#e0484a", acheval: "#e9a100", vie: "#3aa756", examen: "#2c7a56" };
 function miniPony() { return horse({ viewBox: "36 -2 150 165", colors: myColors(), ears: "avant", label: myName() }); }
 
 /* =========================================================
@@ -2589,7 +2604,7 @@ function blitzAns(btn) {
   if (BZ.lock) return; BZ.lock = true;
   const r = BZ.qs[BZ.i], ok = btn.dataset.v === r.answer;
   document.querySelectorAll("[data-act=bzans]").forEach(b => { if (b.dataset.v === r.answer) b.classList.add("good"); });
-  if (ok) { BZ.score++; prog.fers++; saveProg(); flyFer(btn); sfx.good(); $("#bzs").textContent = BZ.score; const f = $("#fers-n"); if (f) setTimeout(() => f.textContent = prog.fers, 700); }
+  if (ok) { BZ.score++; prog.fers++; markActive(); saveProg(); flyFer(btn); sfx.good(); $("#bzs").textContent = BZ.score; const f = $("#fers-n"); if (f) setTimeout(() => f.textContent = prog.fers, 700); }
   else { BZ.wrong++; btn.classList.add("bad"); sfx.bad(); recordMistake(r); }
   BZ.i++;
   setTimeout(() => { if ($("#bzq") && performance.now() < BZ.end) blitzQ(); }, ok ? 350 : 1100);
@@ -2661,11 +2676,93 @@ function lessonCheck(btn) {
   if (q.done) return; q.done = true;
   const ok = btn.dataset.v === q.answer;
   box.querySelectorAll(".choice").forEach(b => { b.disabled = true; if (b.dataset.v === q.answer) b.classList.add("good"); });
-  if (ok) { prog.fers++; saveProg(); flyFer(btn); sfx.good(); setTimeout(() => { const f = $("#fers-n"); if (f) f.textContent = prog.fers; }, 700); }
+  if (ok) { prog.fers++; markActive(); saveProg(); flyFer(btn); sfx.good(); setTimeout(() => { const f = $("#fers-n"); if (f) f.textContent = prog.fers; }, 700); }
   else { btn.classList.add("bad"); sfx.bad(); recordMistake(q); }
   const fb = $("#mcfb" + btn.dataset.q); fb.className = "mc-fb " + (ok ? "ok" : "ko");
   fb.textContent = (ok ? "Bravo ! +1 fer. " : "Presque ! ") + q.explain;
   speak((ok ? "Bravo ! " : "Presque ! ") + q.explain);
+}
+
+/* =========================================================
+   Produit : prénom, série de jours, défi du jour, préparation à l'examen
+   ========================================================= */
+const dayKey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const today = () => dayKey(new Date());
+function markActive() {
+  prog.days = prog.days || [];
+  const t = today();
+  if (!prog.days.includes(t)) { prog.days.push(t); prog.days = prog.days.slice(-90); saveProg(); }
+}
+function streak() {
+  const set = new Set(prog.days || []), d = new Date();
+  if (!set.has(dayKey(d))) d.setDate(d.getDate() - 1);
+  let n = 0;
+  while (set.has(dayKey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const ICON_FLAME = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z" fill="#ff7a2f"/><path d="M12 12c.6 1.8 2.5 2.6 2.5 4.6a2.5 2.5 0 0 1-5 0c0-1.3.8-2 1.5-2.6.1 1 .5 1.4 1 1.4 0-1.2-.4-2.2 0-3.4z" fill="#ffd34d"/></svg>`;
+
+/* Défi du jour : 5 questions, les mêmes toute la journée */
+function seeded(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function dailyRounds() {
+  const pool = BLITZ_POOL(), r = seeded([...today()].reduce((h, c) => h * 31 + c.charCodeAt(0) | 0, 7));
+  const idx = new Set(); while (idx.size < 5) idx.add(Math.floor(r() * pool.length));
+  return [...idx].map(i => ({ ...pool[i], daily: true }));
+}
+function startDaily() {
+  hush(); L = null;
+  S = { t: { id: "jour", name: "Défi du jour", custom: true, daily: true }, rounds: dailyRounds(), i: 0, score: 0, total: 0, streak: 0 };
+  renderRound();
+}
+const dailyDone = () => prog.dailyDone === today();
+
+/* Jauge « Prête pour le Galop 1 » */
+function readiness() {
+  const th = THEMES.filter(t => !t.exam);
+  const q = th.reduce((s, t) => { const b = prog.best[t.id]; return s + (b ? Math.min(1, b.s / b.t / .8) : 0); }, 0) / th.length;
+  const nObj = OBJ.reduce((n, [, l]) => n + l.length, 0), ok = OBJ.reduce((n, [, l]) => n + l.filter(([k]) => prog.obj[k]).length, 0);
+  const e = prog.best.examen, ex = e ? Math.min(1, e.s / e.t / .8) : 0;
+  const lessons = Object.keys(LESSONS).filter(k => prog.lu[k]).length / Object.keys(LESSONS).length;
+  const pct = Math.round((q * .45 + ex * .15 + ok / nObj * .25 + lessons * .15) * 100);
+  const next = th.find(t => !prog.lu[t.id]) || th.map(t => ({ t, v: prog.best[t.id] ? prog.best[t.id].s / prog.best[t.id].t : -1 })).sort((a, b) => a.v - b.v)[0].t;
+  const allWon = th.every(t => earned(t.id));
+  return { pct, next, allWon, ok, nObj, lessonNeeded: !prog.lu[next.id] };
+}
+function readyCard() {
+  const r = readiness(), C = 2 * Math.PI * 42;
+  const advice = r.pct >= 95 ? "Tu es prête pour ton Galop 1 !"
+    : r.allWon && !earned("examen") ? "Tu as toutes les rosettes : passe l'examen blanc !"
+    : `Prochaine étape conseillée : ${r.next.name}`;
+  const act = r.allWon && !earned("examen") ? `data-act="start" data-id="examen"` : r.lessonNeeded ? `data-act="lesson" data-id="${r.next.id}"` : `data-act="start" data-id="${r.next.id}"`;
+  return `<div class="ready">
+    <svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Prête à ${r.pct} %"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--line)" stroke-width="11"/>
+      <circle cx="50" cy="50" r="42" fill="none" stroke="url(#rg)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(C * r.pct / 100).toFixed(1)} ${C.toFixed(1)}" opacity="${r.pct ? 1 : 0}" transform="rotate(-90 50 50)"/>
+      <defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#2c7a56"/><stop offset="1" stop-color="#6bd19a"/></linearGradient></defs>
+      <text x="50" y="56" text-anchor="middle" style="font: 800 22px var(--f-display); fill: var(--ink)">${r.pct}%</text></svg>
+    <div class="ready-txt"><span class="step">Prête pour le Galop 1</span><b>${esc(advice)}</b>
+      ${r.pct < 95 ? `<button class="btn main small" ${act}>J'y vais</button>` : ""}</div></div>`;
+}
+
+/* Accueil de première visite */
+function renderOnboarding() {
+  hush(); S = null; L = null;
+  $("#app").style.setProperty("--tc", "#2c7a56");
+  $("#app").innerHTML = `<section class="stage onboard">
+    <span class="theme-name">Bienvenue</span>
+    <h1 class="prompt">Bienvenue dans Mon Galop 1 !</h1>
+    <p class="hint">Ici, tu vas apprendre tout le programme du Galop 1 en jouant, et te préparer à l'examen.</p>
+    <label class="mc-q" for="rider-input">Comment tu t'appelles ?</label>
+    <input id="rider-input" class="pony-input" maxlength="20" autocomplete="off" placeholder="Ton prénom" value="${esc(prog.rider || "")}">
+    <h2 class="mc-q">Choisis ton poney</h2>
+    <div class="robe-pick">${Object.entries(ROBES).filter(([k]) => k !== "gris").concat(Object.entries(ROBES_PLUS).filter(([k]) => ["noirpie", "creme"].includes(k)), [["gris", ROBES.gris]]).map(([k, R]) => `<button class="robe-btn ${k === prog.pony.robe ? "on" : ""}" data-act="obrobe" data-r="${k}">
+      ${horse({ viewBox: "36 -2 150 165", colors: R.colors, label: "Robe " + R.name })}<span>${R.name}</span></button>`).join("")}</div>
+    <div class="chips">${PONY_NAMES.map(n => `<button class="chip ${n === myName() ? "on" : ""}" data-act="obname" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>
+    <div class="row-end"><button class="btn main big" data-act="obgo">C'est parti !</button></div>
+  </section>`;
+  window.scrollTo(0, 0);
+}
+function onboardSave() {
+  const v = ($("#rider-input") || {}).value; if (v !== undefined) prog.rider = v.trim().slice(0, 20);
 }
 
 /* ---------- Mon poney et niveaux ---------- */
@@ -2738,6 +2835,10 @@ document.addEventListener("click", e => {
   else if (a === "factsay") speak(FACTS[prog.fact % FACTS.length]);
   else if (a === "stick") { const st = STICKERS.find(x => x.id === b.dataset.id); $("#sthint").textContent = (st.ok() ? st.name + " : " : "Pour le gagner : ") + st.how + "."; sfx.pop(); }
   else if (a === "mem") memTap(b);
+  else if (a === "daily") { if (dailyDone()) { sfx.pop(); speak("Tu as déjà fait le défi du jour. Reviens demain !"); b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong"); } else startDaily(); }
+  else if (a === "obrobe") { onboardSave(); prog.pony.robe = b.dataset.r; saveProg(); sfx.pop(); renderOnboarding(); }
+  else if (a === "obname") { onboardSave(); prog.pony.name = b.dataset.n; saveProg(); sfx.pop(); renderOnboarding(); }
+  else if (a === "obgo") { onboardSave(); prog.onboarded = true; flag("pony"); saveProg(); confetti(120); sfx.win(); renderHome(); speak("Bienvenue " + (prog.rider || "") + " ! Ton poney " + myName() + " t'attend."); }
   else if (a === "lchk") lessonCheck(b);
   else if (a === "blitz") renderBlitz();
   else if (a === "blitzgo") blitzGo();
@@ -2756,5 +2857,6 @@ document.addEventListener("click", e => {
   else if (a === "sound") { prog.sound = !prog.sound; saveProg(); if (!prog.sound) stopHooves(); b.outerHTML = header().match(/<button class="btn round"[\s\S]*?<\/button>/)[0]; }
 });
 
-renderHome();
+if (!prog.onboarded && (prog.fers > 0 || Object.keys(prog.best).length)) { prog.onboarded = true; saveProg(); }
+prog.onboarded ? renderHome() : renderOnboarding();
 </script>
