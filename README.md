@@ -1,27 +1,22 @@
 # Mon Galop 1
 
-Site de révision du Galop 1 d'équitation (FFE), conçu pour une enfant de 9 ans.
+Application de révision du Galop 1 d’équitation. La balade et les fiches de révision reprennent le modèle 3D et le contenu de [cldudouyt/galop1](https://github.com/cldudouyt/galop1/tree/4bca80c676ba7a4845e047b5fd883b7296bf2f3d).
 
-Tout tient dans un seul fichier : `index.html`. Ouvrez-le dans un navigateur.
+## Développement
 
-## Contenu
+Node.js 22.12 ou plus récent et npm.
 
-- **Parcours en 8 étapes** : le corps du cheval, les robes, le matériel, le pansage, la sécurité, à cheval, le cheval et le club, puis un examen blanc.
-- **Leçons illustrées** (« J'apprends »), lues à voix haute, avec un mini-défi à la fin de chaque leçon.
-- **Jeux d'entraînement** (« Je m'entraîne ») :
-  - toucher les parties du cheval ;
-  - faire le pansage en frottant le cheval ;
-  - seller le cheval ;
-  - ranger le matériel ;
-  - Memory ;
-  - placer les étiquettes sur la selle, le filet et le licol ;
-  - faire le nœud de sécurité ;
-  - reconnaître les allures animées.
-- **Défi éclair** (60 secondes) et **révision des erreurs**.
-- **Balade en 3D** avec son poney et sa cavalière (three.js, chargé depuis cdnjs).
-- **Personnalisation** : son poney (robe et nom), des niveaux de cavalière, un album d'autocollants.
-- **Les 38 objectifs du programme officiel** à cocher, un petit dictionnaire du vocabulaire et des anecdotes.
+```sh
+npm ci
+npm run dev
+npm run typecheck
+npm run build
+npx playwright install chromium
+npm test
+```
 
-Le contenu suit le programme officiel des Galops 1 à 7 de la FFE (applicable au 1er septembre 2012). En cas de doute, c'est le moniteur qui a raison.
-
-La progression est enregistrée dans le navigateur (localStorage).
+- `src/Home.tsx` et `src/ui.tsx` contiennent les écrans React écrits en TypeScript.
+- `src/animations.ts` centralise les effets Motion et respecte le réglage système qui réduit les animations.
+- `src/game` contient les modules du jeu, dont les leçons, les exercices et les profils. Les données de partie restent dans le navigateur et peuvent être transférées par fichier.
+- `src/game/ride-scene.ts` contient le modèle et le moteur de la balade. Il est chargé à l’ouverture de la balade. Les allures restent accessibles en dessin lorsque WebGL 2 est indisponible.
+- `npm run build` génère le site dans `dist/` et prépare les ressources pour le mode hors connexion.
