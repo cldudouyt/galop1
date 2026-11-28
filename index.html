@@ -488,7 +488,7 @@ html.big .part-label { font-size: 22px; }
 .fiches { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
 .fiche { background: color-mix(in srgb, var(--tc) 7%, var(--surface)); border: 2px solid color-mix(in srgb, var(--tc) 35%, var(--line)); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .fiche-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.fiche h3 { font-size: 21px; color: color-mix(in srgb, var(--tc) 58%, #000); }
+.fiche .fiche-t { margin: 0; font-size: 21px; color: color-mix(in srgb, var(--tc) 58%, #000); }
 .fiche ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; font-size: 16px; }
 html.big .fiche ul { font-size: 19px; }
 @media print {
@@ -497,6 +497,62 @@ html.big .fiche ul { font-size: 19px; }
   .stage { border: 0; padding: 0; }
   .fiche { break-inside: avoid; border: 1px solid #999; background: #fff; }
 }
+/* --- Nouvelle interface --- */
+#app.has-tabs { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--surface); border-top: 1px solid var(--line); padding: 6px max(8px, env(safe-area-inset-left, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -6px 20px rgba(0,0,0,.06); }
+.tab { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; justify-content: center; font: 700 13px var(--f-display); color: var(--muted); border-radius: 14px; }
+.tab svg { width: 26px; height: 26px; }
+.tab.on { color: #1F6B4C; background: color-mix(in srgb, #1F6B4C 10%, transparent); }
+.logo { align-items: center; }
+.logo-t { display: flex; flex-direction: column; line-height: 1.05; text-align: left; }
+.logo-t small { font: 700 13px var(--f-body); color: var(--muted); }
+.hub-title { font-size: 30px; margin: 4px 0 0; }
+.home-card { background: #1F6B4C; color: #fff; border-radius: 28px; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+.home-pony { position: relative; border-radius: 20px; overflow: hidden; }
+.home-pony svg { width: 100%; height: auto; display: block; max-height: 300px; }
+.home-ready { display: flex; align-items: center; gap: 14px; padding: 0 6px; }
+.home-ready .ring { width: 84px; height: 84px; flex: none; }
+.home-kicker { display: block; font: 700 13px var(--f-body); letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
+.home-msg { display: block; font: 800 22px/1.15 var(--f-display); }
+.home-go { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; color: #17301F; border: 0; border-radius: 20px; padding: 12px 16px; min-height: 64px; text-align: left; }
+.home-go span { display: flex; flex-direction: column; }
+.home-go small { font: 700 13px var(--f-body); color: #4E6656; }
+.home-go b { font: 800 21px var(--f-display); }
+.home-go svg { width: 34px; height: 34px; flex: none; }
+.home-go:hover { transform: translateY(-1px); }
+.duo-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.theme-list { display: flex; flex-direction: column; gap: 8px; }
+.theme-row { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 10px 12px; min-height: 60px; text-align: left; }
+.theme-dot { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; font: 800 17px var(--f-display); color: color-mix(in srgb, var(--tc) 60%, #000); background: color-mix(in srgb, var(--tc) 14%, var(--surface)); border: 3px solid color-mix(in srgb, var(--tc) 50%, var(--line)); box-sizing: border-box; }
+.theme-dot.won { background: #C8372D; border-color: #C8372D; }
+.theme-dot svg { width: 20px; height: 20px; }
+.theme-n { flex: 1; font: 700 17px var(--f-body); }
+.theme-s { font: 700 15px var(--f-body); color: var(--muted); font-variant-numeric: tabular-nums; }
+.me-card { display: flex; align-items: center; gap: 16px; background: var(--surface); border: 2px solid var(--line); border-radius: 24px; padding: 16px; }
+.me-card .pony-big { width: 96px; height: 96px; flex: none; }
+.me-txt { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.me-txt b { font: 800 24px var(--f-display); }
+.me-txt span, .me-txt small { color: var(--muted); }
+.me-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.me-stats span { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--surface-2); border-radius: 16px; padding: 10px; font-size: 14px; color: var(--muted); }
+.me-stats b { font: 800 22px var(--f-display); color: var(--ink); }
+.me-stats svg { width: 26px; height: 26px; color: #8a6a3a; }
+.lesson-nav { position: sticky; bottom: 0; z-index: 5; padding: 12px 0 calc(8px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, color-mix(in srgb, var(--surface) 0%, transparent), var(--surface) 35%); }
+.lesson-nav .btn.big { min-height: 56px; flex: 1; }
+.end.victory { background: #1F6B4C; color: #fff; border-radius: 28px; padding: 28px 18px; }
+.end.victory .prompt, .end.victory .score, .end.victory p { color: #fff; }
+.end.victory .btn.main { background: #F2B33D; border-color: #F2B33D; color: #3B2A05; }
+.end.victory .btn:not(.main) { background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }
+.end.victory .star { color: rgba(255,255,255,.3); }
+.end.victory .star.on { color: #F2B33D; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tab.on { color: #7fd3a8; } }
+:root[data-theme="dark"] .tab.on { color: #7fd3a8; }
+.btn.toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 17px; }
+.btn.toggle svg { width: 20px; height: 20px; }
+.btn.toggle.on { background: color-mix(in srgb, #1F6B4C 12%, var(--surface)); border-color: #1F6B4C; }
+.top { flex-wrap: nowrap; }
+.top-r { flex: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 
@@ -524,7 +580,7 @@ let UID = 0;
 /* =========================================================
    Le cheval dessiné (vue de profil, tête à gauche)
    ========================================================= */
-const TRUNK = "M146 46 C175 52 215 85 250 118 C270 128 295 136 325 134 C360 132 395 116 425 118 C452 120 472 132 482 152 C490 172 486 196 476 214 C466 238 442 252 420 254 C380 256 330 259 285 257 C250 257 226 257 208 259 C192 259 184 250 178 238 C172 226 170 220 168 214 C160 196 150 170 140 140 C136 126 132 116 126 108 C122 120 112 132 100 140 C92 146 82 152 74 156 C68 160 60 160 56 154 C50 148 50 138 54 132 C58 124 64 116 72 104 C90 80 112 58 128 48 C134 44 140 44 146 46 Z";
+const TRUNK = "M146 46 C175 52 215 85 250 118 C268 130 296 138 325 136 C356 134 392 116 428 116 C456 117 476 130 484 152 C492 174 488 198 478 216 C468 236 446 250 424 252 C396 254 360 262 300 264 C258 265 230 262 210 262 C194 262 184 252 178 240 C171 228 168 220 166 212 C158 192 148 168 140 142 C136 128 134 118 130 110 C136 122 130 140 112 146 C100 150 88 154 78 160 C72 164 64 166 60 162 C56 158 54 154 52 150 C48 144 48 134 52 128 C56 122 62 114 70 104 C88 80 110 58 128 48 C134 44 140 44 146 46 Z";
 const FORE = "M222 238 C214 262 212 276 212 290 C212 305 214 318 216 330 L214 388 C216 396 218 402 214 408 C210 412 208 414 208 420 L174 420 C176 410 182 402 188 398 C192 392 194 388 194 380 L194 340 C194 330 192 326 192 318 C192 300 190 280 186 262 C184 250 190 238 200 234 Z";
 const HIND = "M472 196 C468 232 466 255 462 280 C460 296 468 306 470 318 C466 330 460 340 459 352 L458 388 C460 396 462 402 458 408 C454 412 452 414 452 420 L418 420 C420 410 426 402 432 398 C436 392 440 388 440 380 L442 352 C442 336 444 324 440 310 C436 290 432 268 420 250 C412 236 418 206 440 196 Z";
 const FORE_U = "M222 238 C214 262 212 276 212 290 C212 305 214 318 217 332 C212 342 198 342 192 332 C192 326 192 322 192 318 C192 300 190 280 186 262 C184 250 190 238 200 234 Z";
@@ -603,27 +659,33 @@ function horseInner(o, id) {
     ${c.points ? `<linearGradient id="${id}p" gradientUnits="userSpaceOnUse" x1="0" y1="296" x2="0" y2="336">
       <stop offset="0" stop-color="${c.points}" stop-opacity="0"/><stop offset="1" stop-color="${c.points}"/></linearGradient>` : ""}
     <clipPath id="${id}ct"><path d="${TRUNK}"/></clipPath>
-    <clipPath id="${id}cn"><path d="${FORE}"/><path d="${HIND}"/></clipPath>`;
+    <clipPath id="${id}cn"><path d="${FORE}"/><path d="${HIND}"/></clipPath>
+    <clipPath id="${id}cfl"><path d="${FORE_L}"/></clipPath><clipPath id="${id}cfu"><path d="${FORE_U}"/></clipPath>
+    <clipPath id="${id}chl"><path d="${HIND_L}"/></clipPath><clipPath id="${id}chu"><path d="${HIND_U}"/></clipPath>
+    <filter id="${id}bl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+    <filter id="${id}bs" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter>
+    <radialGradient id="${id}iris" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#6b4226"/><stop offset=".55" stop-color="#3a2212"/><stop offset="1" stop-color="#140b06"/></radialGradient>`;
 
-  let mane = `<path d="M146 50 C175 56 215 89 250 122" fill="none" stroke="${c.mane}" stroke-width="13" stroke-linecap="round"/>`;
-  for (let i = 0; i <= 30; i++) {
-    const t = i / 30;
-    const x = bez(t, 146, 175, 215, 250), y = bez(t, 46, 52, 85, 118) + 2;
-    const L = 20 + rnd(i) * 14 - t * 6, dx = 6 + rnd(i + 9) * 8;
-    const col = [c.mane, maneD, maneL, c.mane][i % 4];
-    mane += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} C${(x + dx * .3).toFixed(1)} ${(y + L * .4).toFixed(1)} ${(x + dx * .8).toFixed(1)} ${(y + L * .7).toFixed(1)} ${(x + dx).toFixed(1)} ${(y + L).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(4 + rnd(i + 3) * 3).toFixed(1)}" stroke-linecap="round"/>`;
+  let mane = `<path d="M146 52 C175 58 215 91 250 124" fill="none" stroke="${maneD}" stroke-width="15" stroke-linecap="round" filter="url(#${id}bs)" opacity=".9"/>
+    <path d="M146 50 C175 56 215 89 250 122" fill="none" stroke="${c.mane}" stroke-width="10" stroke-linecap="round"/>`;
+  for (let i = 0; i <= 70; i++) {
+    const t = i / 70;
+    const x = bez(t, 146, 175, 215, 250) + (rnd(i + 70) - .5) * 3, y = bez(t, 46, 52, 85, 118) + 1;
+    const L = 16 + rnd(i) * 20 - t * 6, dx = 5 + rnd(i + 9) * 10, sw = rnd(i + 21) * .9 - .45;
+    const col = [c.mane, maneD, maneL, c.mane, maneD][i % 5];
+    mane += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} C${(x + dx * .25).toFixed(1)} ${(y + L * .35).toFixed(1)} ${(x + dx * (.75 + sw)).toFixed(1)} ${(y + L * .7).toFixed(1)} ${(x + dx).toFixed(1)} ${(y + L).toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(1.6 + rnd(i + 3) * 2.2).toFixed(1)}" stroke-linecap="round" opacity="${(.75 + rnd(i + 5) * .25).toFixed(2)}"/>`;
   }
   for (let i = 0; i < 6; i++) {
     const sx = 140 + i * 2.2, ex = 120 + i * 2.5 - rnd(i + 30) * 6, ey = 70 + rnd(i + 40) * 10;
     mane += `<path d="M${sx} 48 C${sx - 6} 56 ${ex + 6} ${ey - 10} ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${i % 2 ? maneD : c.mane}" stroke-width="3.5" stroke-linecap="round"/>`;
   }
-  let tail = `<path d="M474 146 C494 156 503 182 501 214 C499 250 494 290 492 330" fill="none" stroke="${maneD}" stroke-width="26" stroke-linecap="round"/>`;
-  for (let k = 0; k < 18; k++) {
+  let tail = `<path d="M474 146 C494 156 503 182 501 214 C499 250 494 290 492 330" fill="none" stroke="${maneD}" stroke-width="20" stroke-linecap="round" opacity=".95"/>`;
+  for (let k = 0; k < 42; k++) {
     const sx = 470 + rnd(k) * 12, sy = 144 + rnd(k + 3) * 16;
     const c1x = 498 + rnd(k + 5) * 10, c2x = 500 + (rnd(k + 7) - .5) * 22;
     const ex = 484 + rnd(k + 9) * 30, ey = 330 + rnd(k + 11) * 42;
     const col = [c.mane, maneD, maneL, c.mane, maneD][k % 5];
-    tail += `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} C${c1x.toFixed(1)} 180 ${c2x.toFixed(1)} 262 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(4 + rnd(k + 13) * 4).toFixed(1)}" stroke-linecap="round"/>`;
+    tail += `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} C${c1x.toFixed(1)} 180 ${c2x.toFixed(1)} 262 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${(1.8 + rnd(k + 13) * 3).toFixed(1)}" stroke-linecap="round" opacity="${(.8 + rnd(k + 17) * .2).toFixed(2)}"/>`;
   }
   let dapples = "";
   if (c.dapple) for (let i = 0; i < 46; i++) {
@@ -648,21 +710,41 @@ function horseInner(o, id) {
     const light = rnd(i + 1100) > .5;
     coat += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} l${(len * .8).toFixed(1)} ${(len * .55).toFixed(1)}" stroke="${light ? "#ffffff" : "#000000"}" stroke-opacity="${light ? .07 : .06}" stroke-width="1.3" stroke-linecap="round"/>`;
   }
-  const muscle = `stroke="${outline}" stroke-opacity=".32" stroke-width="2.2" fill="none" stroke-linecap="round"`;
+  const muscle = `stroke="${outline}" stroke-opacity=".22" stroke-width="1.6" fill="none" stroke-linecap="round"`;
   const coronet = mix(c.hoof, "#000000", .3);
 
   // Une jambe = un groupe qui pivote en haut (pour les allures)
-  const segO = (path, far) => `<path d="${path}" fill="${outline}" stroke="${outline}" stroke-width="${far ? 4 : 5}" stroke-linejoin="round"/>`;
+  const segO = (path, far) => `<path d="${path}" fill="${outline}" stroke="${outline}" stroke-width="${far ? 2.2 : 2.8}" stroke-linejoin="round"/>`;
   const segF = (path, far) => `<path d="${path}" fill="url(#${id}${far ? "f" : "b"})"/>
       ${c.points ? `<path d="${path}" fill="url(#${id}p)" opacity="${far ? .92 : 1}"/>` : ""}`;
   // Une jambe = haut (pivote à l'épaule ou à la hanche) + bas (pivote au genou ou au jarret).
   // Contours d'abord, couleurs ensuite : la jointure ne se voit pas.
+  const shadeLo = fore => fore
+    ? `<g clip-path="url(#${id}cfl)"><path d="M213 330 L212 392" stroke="#000" stroke-opacity=".38" stroke-width="9" filter="url(#${id}bs)"/>
+        <path d="M197 338 L197 384" stroke="#fff" stroke-opacity=".16" stroke-width="4" filter="url(#${id}bs)"/>
+        <ellipse cx="205" cy="324" rx="13" ry="10" fill="#fff" opacity=".12" filter="url(#${id}bs)"/>
+        <ellipse cx="206" cy="398" rx="11" ry="8" fill="#000" opacity=".22" filter="url(#${id}bs)"/></g>`
+    : `<g clip-path="url(#${id}chl)"><path d="M458 324 L457 392" stroke="#000" stroke-opacity=".38" stroke-width="9" filter="url(#${id}bs)"/>
+        <path d="M444 332 L444 384" stroke="#fff" stroke-opacity=".14" stroke-width="4" filter="url(#${id}bs)"/>
+        <ellipse cx="455" cy="316" rx="12" ry="9" fill="#fff" opacity=".12" filter="url(#${id}bs)"/>
+        <ellipse cx="450" cy="398" rx="11" ry="8" fill="#000" opacity=".22" filter="url(#${id}bs)"/></g>`;
+  const shadeUp = fore => fore
+    ? `<g clip-path="url(#${id}cfu)"><path d="M214 250 C214 280 214 305 216 330" stroke="#000" stroke-opacity=".32" stroke-width="12" fill="none" filter="url(#${id}bl)"/>
+        <path d="M193 265 C194 290 194 305 195 322" stroke="#fff" stroke-opacity=".15" stroke-width="6" fill="none" filter="url(#${id}bs)"/></g>`
+    : `<g clip-path="url(#${id}chu)"><path d="M468 210 C466 250 462 280 468 318" stroke="#000" stroke-opacity=".3" stroke-width="14" fill="none" filter="url(#${id}bl)"/>
+        <ellipse cx="440" cy="248" rx="16" ry="30" fill="#fff" opacity=".13" filter="url(#${id}bl)"/>
+        <path d="M442 300 C446 312 452 318 460 316" stroke="#000" stroke-opacity=".25" stroke-width="3" fill="none"/></g>`;
+  const hoofLines = fore => {
+    const [x0, x1] = fore ? [178, 206] : [422, 450];
+    let h = ""; for (let i = 0; i < 4; i++) { const x = x0 + (x1 - x0) * (i + .5) / 4; h += `<path d="M${x.toFixed(1)} ${fore ? 404 : 405} L${(x - 2).toFixed(1)} 419" stroke="#000" stroke-opacity=".18" stroke-width="1"/>`; }
+    return h;
+  };
   const leg = (fore, cls, tr, far, detail) => {
     const lo = fore ? FORE_L : HIND_L, up = fore ? FORE_U : HIND_U, k = `knee ${fore ? "kf" : "kh"}`;
     return `<g${tr ? ` transform="${tr}"` : ""}><g class="leg ${cls}">
       <g class="${k}">${segO(lo, far)}</g>${segO(up, far)}
-      <g class="${k}">${segF(lo, far)}<path d="${fore ? HOOF_F : HOOF_H}" fill="url(#${id}h)" stroke="${outline}" stroke-width="2"/>${detail || ""}</g>
-      ${segF(up, far)}
+      <g class="${k}">${segF(lo, far)}${shadeLo(fore)}<path d="${fore ? HOOF_F : HOOF_H}" fill="url(#${id}h)" stroke="${outline}" stroke-width="1.6"/>${hoofLines(fore)}${detail || ""}</g>
+      ${segF(up, far)}${shadeUp(fore)}
     </g></g>`;
   };
 
@@ -673,16 +755,26 @@ function horseInner(o, id) {
     ${leg(true, "leg-LF", "", false, `<path d="M187 399 C196 401 205 403 213 406" stroke="${coronet}" stroke-width="3" fill="none"/>`)}
     ${leg(false, "leg-LH", "", false, `<path d="M431 399 C440 401 449 404 457 407" stroke="${coronet}" stroke-width="3" fill="none"/>`)}
     <g class="hbody">
-      <g transform="rotate(${earRot} 146 50) translate(13 3)"><g class="h-ear"><path d="${EAR}" fill="${farBody}" stroke="${outline}" stroke-width="3"/></g></g>
-      <path d="${TRUNK}" fill="${outline}" stroke="${outline}" stroke-width="5" stroke-linejoin="round"/>
+      <g transform="rotate(${earRot} 146 50) translate(13 3)"><g class="h-ear"><path d="${EAR}" fill="${farBody}" stroke="${outline}" stroke-width="2"/></g></g>
+      <path d="${TRUNK}" fill="${outline}" stroke="${outline}" stroke-width="2.8" stroke-linejoin="round"/>
       <path d="${TRUNK}" fill="url(#${id}b)"/>
       <g clip-path="url(#${id}ct)">
-        <ellipse cx="330" cy="262" rx="170" ry="34" fill="url(#${id}s)"/>
-        <ellipse cx="214" cy="170" rx="46" ry="62" fill="url(#${id}r)"/>
-        <ellipse cx="428" cy="168" rx="54" ry="48" fill="url(#${id}r)"/>
-        <ellipse cx="178" cy="112" rx="26" ry="46" transform="rotate(-35 178 112)" fill="url(#${id}r)"/>
-        <ellipse cx="96" cy="90" rx="18" ry="40" transform="rotate(42 96 90)" fill="url(#${id}r)"/>
-        <ellipse cx="300" cy="150" rx="70" ry="26" fill="url(#${id}r)" opacity=".7"/>
+        <g filter="url(#${id}bl)">
+          <path d="M190 262 C260 236 360 236 440 252 L440 290 L190 290 Z" fill="#000" opacity=".42"/>
+          <path d="M150 128 C162 160 174 190 186 226 L172 236 C160 200 146 166 136 132 Z" fill="#000" opacity=".35"/>
+          <path d="M252 132 C238 166 222 198 206 232" stroke="#000" stroke-opacity=".3" stroke-width="16" fill="none"/>
+          <ellipse cx="222" cy="176" rx="30" ry="52" transform="rotate(-24 222 176)" fill="#fff" opacity=".2"/>
+          <path d="M396 244 C384 220 388 196 410 182" stroke="#000" stroke-opacity=".32" stroke-width="18" fill="none"/>
+          <ellipse cx="432" cy="170" rx="46" ry="40" fill="#fff" opacity=".22"/>
+          <ellipse cx="300" cy="150" rx="80" ry="22" fill="#fff" opacity=".14"/>
+          <path d="M150 56 C190 66 226 98 252 122" stroke="#fff" stroke-opacity=".22" stroke-width="16" fill="none"/>
+          <ellipse cx="112" cy="116" rx="17" ry="15" fill="#fff" opacity=".16"/>
+          <path d="M126 108 C116 128 100 140 80 152" stroke="#000" stroke-opacity=".3" stroke-width="10" fill="none"/>
+          <path d="M90 84 C80 100 70 114 62 128" stroke="#fff" stroke-opacity=".2" stroke-width="7" fill="none"/>
+          <ellipse cx="62" cy="142" rx="16" ry="14" fill="#000" opacity=".28"/>
+          <ellipse cx="117" cy="84" rx="13" ry="10" fill="#000" opacity=".22"/>
+        </g>
+        <path d="M282 196 C300 200 320 200 340 197 M286 214 C305 218 326 218 346 214" stroke="#000" stroke-opacity=".07" stroke-width="3" fill="none" filter="url(#${id}bs)"/>
         ${dapples}
         ${coat}
         <path d="M150 52 C190 62 226 96 252 120 C290 138 330 136 362 130 C392 122 420 116 448 122" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="7" stroke-linecap="round"/>
@@ -696,12 +788,18 @@ function horseInner(o, id) {
       <path d="M300 236 C320 240 350 240 372 236" ${muscle} stroke-opacity=".15"/>
       <path d="M86 92 C78 104 70 116 62 126" stroke="#ffffff" stroke-opacity=".22" stroke-width="3" fill="none" stroke-linecap="round"/>
       <g class="h-mane">${mane}</g>
-      <g transform="rotate(${earRot} 146 50)"><g class="h-ear"><path d="${EAR}" fill="${c.body}" stroke="${outline}" stroke-width="3"/><path d="${EAR_IN}" fill="${dark}"/></g></g>
-      <path d="M104 78 C110 70 122 72 126 80" stroke="${outline}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-      <g class="h-eye"><ellipse cx="115" cy="83" rx="8.5" ry="6" transform="rotate(-38 115 83)" fill="#1a120e"/>
-      <ellipse cx="112.5" cy="81" rx="2.6" ry="1.8" fill="#ffffff" opacity=".85"/></g>
-      <path d="M64 126 C57 128 55 136 60 141 C60 136 61 131 66 128 Z" fill="#1a120e" opacity=".85"/>
-      <path d="M55 150 C62 153 69 153 76 150" stroke="${outline}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <g transform="rotate(${earRot} 146 50)"><g class="h-ear"><path d="${EAR}" fill="${c.body}" stroke="${outline}" stroke-width="2"/><path d="${EAR_IN}" fill="${dark}"/><path d="M143 44 L145 24 M146 44 L147 22 M149 44 L148 26" stroke="${mix(c.body, "#ffffff", .35)}" stroke-opacity=".6" stroke-width=".8"/></g></g>
+      <path d="M105 76 C111 69 121 70 127 79" stroke="${outline}" stroke-opacity=".55" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <g class="h-eye">
+        <path d="M106 86 C109 78 118 75 125 79 C122 86 114 90 106 86 Z" fill="url(#${id}iris)" stroke="#120a05" stroke-width="1.2"/>
+        <ellipse cx="114.5" cy="82" rx="2.6" ry="1.7" fill="#ffffff" opacity=".9"/>
+        <path d="M106 85 C109 77 118 74 125 78" stroke="#120a05" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M110 79 L108.5 76 M114 77 L113.3 74 M118 76 L118 73 M122 77 L122.8 74" stroke="#120a05" stroke-opacity=".6" stroke-width=".7" stroke-linecap="round"/>
+      </g>
+      <path d="M66 125 C58 126 54 134 58 140 C60 143 63 143 63 140 C61 136 62 131 67 128 Z" fill="#1a120e" opacity=".8"/>
+      <path d="M67 124 C72 126 74 132 70 138" stroke="#fff" stroke-opacity=".2" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M55 150 C61 153 68 153 76 150" stroke="${outline}" stroke-opacity=".7" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M62 156 C66 159 72 159 76 156" stroke="${outline}" stroke-opacity=".35" stroke-width="1.4" fill="none" stroke-linecap="round"/>
       <g class="h-tail">${tail}</g>
       ${tackSVG(o)}
     </g>`;
@@ -1453,16 +1551,15 @@ const current = { speak: "" };
 
 function header() {
   return `<div class="top">
-    <button class="logo" data-act="home" aria-label="Retour à l'accueil"><span class="avatar">${miniPony()}</span> Mon Galop 1</button>
+    <button class="logo" data-act="home" aria-label="Retour à l'accueil"><span class="avatar">${miniPony()}</span><span class="logo-t">${prog.rider ? `<small>Bonjour ${esc(prog.rider)}</small>` : ""}Mon Galop 1</span></button>
     <div class="top-r">
-      <button class="btn round ${prog.big ? "on" : ""}" data-act="bigtext" aria-pressed="${!!prog.big}" aria-label="Gros texte" title="Gros texte"><b style="font:800 18px var(--f-display)">Aa</b></button>
-      <button class="btn round" data-act="sound" aria-label="${prog.sound ? "Couper les sons" : "Remettre les sons"}" title="Sons">${ICON_NOTE(prog.sound)}</button>
       ${streak() ? `<span class="flame" title="Jours de suite">${ICON_FLAME}<b>${streak()}</b></span>` : ""}
       <span class="fers" id="fers" title="Tes fers à cheval">${ICON_FER}<span id="fers-n">${prog.fers}</span></span>
     </div></div>`;
 }
 function shell(title, inner, speakText, dotsHtml, color) {
   $("#app").style.setProperty("--tc", color || "#2c7a56");
+  $("#app").classList.remove("has-tabs");
   $("#app").innerHTML = `${header()}
     <div class="bar">
       <button class="btn" data-act="home">← Parcours</button>
@@ -1490,32 +1587,12 @@ function renderHome() {
   const done = THEMES.filter(t => !t.exam && earned(t.id)).length;
   const nextId = (THEMES.find(t => !earned(t.id)) || THEMES[THEMES.length - 1]).id;
   const nObj = OBJ.reduce((n, [, l]) => n + l.length, 0), okObj = OBJ.reduce((n, [, l]) => n + l.filter(([k]) => prog.obj[k]).length, 0);
+  $("#app").classList.add("has-tabs");
+  $("#app").style.setProperty("--tc", "#2c7a56");
   $("#app").innerHTML = `${header()}
-    <section class="hero">
-      <div class="hero-txt">
-        <h1>Prête pour ton Galop 1${prog.rider ? ", " + esc(prog.rider) : ""} ?</h1>
-        <p>Suis le parcours, étape par étape. Dans chaque étape : <b>J'apprends</b>, puis <b>Je m'entraîne</b> pour gagner des fers à cheval et des rosettes.</p>
-        ${readyCard()}
-        <div class="hero-stats"><span>${rosette(done > 0)} ${done} / ${THEMES.length - 1} rosettes</span><span>${ICON_FER} ${prog.fers} fers</span></div>
-        <div class="lvl"><b>${level().name}</b>${level().next ? `<div class="meter"><span style="width:${level().pct}%"></span></div><small>Encore ${level().next.at - prog.fers} fers pour devenir « ${level().next.name} »</small>` : "<small>Niveau maximum !</small>"}</div>
-        <div class="row-start">
-          <button class="btn main" data-act="lesson" data-id="${nextId === "examen" ? "corps" : nextId}">${done ? "Continuer" : "Commencer"}</button>
-          <button class="btn" data-act="obj">Mes objectifs (${okObj}/${nObj})</button>
-          <button class="btn" data-act="guide">L'examen, comment ça marche ?</button>
-          <button class="btn ride" data-act="ride3d">Balade en 3D</button>
-        </div>
-      </div>
-      <div class="pic">${scene("pas", myColors())}<button class="pony-tag" data-act="pony">${esc(myName())} · changer mon poney</button></div>
-    </section>
-    <div class="fun-row">
-      ${factCard()}
-      <button class="fun-tile daily ${dailyDone() ? "done" : ""}" data-act="daily" style="--tc:#ff7a2f"><span class="fun-ico">${ICON_FLAME}</span><b>Défi du jour</b><small>${dailyDone() ? "Fait aujourd'hui ✓" : "5 questions · +3 fers bonus"}</small></button>
-      <button class="fun-tile" data-act="blitz" style="--tc:#e9a100"><span class="fun-ico bolt" aria-hidden="true">⚡</span><b>Défi éclair</b><small>Record : ${prog.blitzBest || 0}</small></button>
-      <button class="fun-tile" data-act="mistakes" style="--tc:#9b59b6"><span class="fun-ico">${art("etrille")}</span><b>Mes erreurs</b><small>${dueMistakes().length ? dueMistakes().length + " à revoir aujourd'hui" : (prog.mistakes || []).length ? "Rien aujourd'hui ✓" : "Aucune erreur"}</small></button>
-      <button class="fun-tile" data-act="album" style="--tc:#e0484a"><span class="fun-ico">${rosette(true)}</span><b>Mon album</b><small>${STICKERS.filter(x => x.ok()).length} / ${STICKERS.length} autocollants</small></button>
-      <button class="fun-tile" data-act="fiches" style="--tc:#13a389"><span class="fun-ico">${art("tapis")}</span><b>Mes fiches</b><small>L'essentiel avant l'examen</small></button>
-      <button class="fun-tile" data-act="dico" style="--tc:#2e86de"><span class="fun-ico">${art("selle")}</span><b>Mon petit dico</b><small>${DICO.length} mots du Galop 1</small></button>
-    </div>
+    <h1 class="sr-only">Mon Galop 1 : accueil</h1>
+    ${homeCard()}
+    ${dailyTiles()}
     <h2 class="section-title">Mon parcours</h2>
     <div class="map">
       ${THEMES.map((t, i) => {
@@ -1536,7 +1613,8 @@ function renderHome() {
           </div></div>${link}`;
       }).join("")}
     </div>
-    <p class="parent"><button class="btn small" data-act="parents" style="float:right;margin-left:10px">Réglages</button><b>Pour les parents :</b> le contenu suit le programme du Galop 1 de la FFE. Les clubs l'enseignent parfois un peu différemment : en cas de doute, c'est le moniteur qui a raison. La progression est gardée sur cet appareil.${canSpeak ? "" : " La lecture à voix haute n'est pas disponible sur ce navigateur."}</p>`;
+    <p class="parent"><b>Pour les parents :</b> le contenu suit le programme du Galop 1 de la FFE. Les clubs l'enseignent parfois un peu différemment : en cas de doute, c'est le moniteur qui a raison. La progression est gardée sur cet appareil.${canSpeak ? "" : " La lecture à voix haute n'est pas disponible sur ce navigateur."}</p>
+    ${tabbar("home")}`;
   window.scrollTo(0, 0);
   setTimeout(checkStickers, 600);
 }
@@ -1929,7 +2007,7 @@ function renderEnd() {
   const msg = t.daily ? (score >= 3 ? `Défi du jour réussi : +3 fers bonus ! Série : ${streak()} jour${streak() > 1 ? "s" : ""} de suite.` : "Défi du jour terminé. Reviens demain pour un nouveau défi !") : t.custom ? (score === total ? "Bravo ! Ces questions reviendront dans quelques jours, pour vérifier que tu les as bien retenues." : `${score} réussie${score > 1 ? "s" : ""}. Les ${total - score} autre${total - score > 1 ? "s" : ""} reviendr${total - score > 1 ? "ont" : "a"} demain dans « Mes erreurs ».`) : win ? (t.exam ? "Tu as réussi l'examen blanc ! Tu es prête pour le vrai Galop 1." : "Tu as gagné la rosette de ce thème !")
                   : `Encore un petit effort : il faut ${Math.ceil(total * 0.8)} bonnes réponses pour la rosette.`;
   const stars = score / total >= .95 ? 3 : score / total >= .8 ? 2 : score / total >= .5 ? 1 : 0;
-  stageShell(`<div class="end">
+  stageShell(`<div class="end ${win ? "victory" : ""}">
       <div class="end-hero"><div class="pony-big ${win ? "nod" : ""}">${miniPony()}</div><div class="${win ? "rosette-win" : ""}">${rosette(win, "big-rosette")}</div></div>
       <div class="stars" aria-label="${stars} étoiles sur 3">${[0, 1, 2].map(i => `<span class="star ${i < stars ? "on" : ""}" style="animation-delay:${.3 + i * .25}s">★</span>`).join("")}</div>
       <div class="score">${score} / ${total}</div>
@@ -2841,6 +2919,11 @@ function renderParents(confirmReset = false) {
     <h3 class="section-title" style="font-size:21px">Mon profil</h3>
     <p>${prog.rider ? `Prénom : <b>${esc(prog.rider)}</b> · ` : ""}Poney : <b>${esc(myName())}</b></p>
     <div class="row-start"><button class="btn" data-act="obedit">Changer le prénom ou le poney</button></div>
+    <h3 class="section-title" style="font-size:21px">Affichage et sons</h3>
+    <div class="row-start">
+      <button class="btn toggle ${prog.big ? "on" : ""}" data-act="bigtext" aria-pressed="${!!prog.big}"><b style="font:800 18px var(--f-display)">Aa</b> <span>Gros texte</span></button>
+      <button class="btn toggle ${prog.sound ? "on" : ""}" data-act="sound" aria-pressed="${!!prog.sound}">${ICON_NOTE(true)} <span>${prog.sound ? "Sons activés" : "Sons coupés"}</span></button>
+    </div>
     <h3 class="section-title" style="font-size:21px">Plusieurs appareils</h3>
     ${syncSection()}
     <h3 class="section-title" style="font-size:21px">Sur la tablette</h3>
@@ -2970,16 +3053,97 @@ const FICHES = [
 function renderFiches() {
   hush(); S = null; L = null;
   const canPrint = !/claude/.test(location.hostname) && location.protocol === "https:";
-  shell("Mes fiches", `
-    <h2 class="prompt">Mes fiches de révision</h2>
+  hubShell("Fiches", `
     <p class="hint">L'essentiel du Galop 1, à relire juste avant l'examen. Touche une fiche pour l'écouter.</p>
     ${canPrint ? `<div class="row-start"><button class="btn" data-act="print">Imprimer les fiches</button></div>` : ""}
     <div class="fiches">${FICHES.map(([id, t, list]) => `<article class="fiche" style="--tc:${THEME_COLOR[id]}">
-      <div class="fiche-head"><h3>${esc(t)}</h3><button class="btn small" data-act="fichesay" data-id="${id}" aria-label="Écouter la fiche ${esc(t)}">Écouter</button></div>
+      <div class="fiche-head"><h2 class="fiche-t">${esc(t)}</h2><button class="btn small" data-act="fichesay" data-id="${id}" aria-label="Écouter la fiche ${esc(t)}">Écouter</button></div>
       <ul>${list.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
       <div class="row-start"><button class="btn small" data-act="lesson" data-id="${id}">Revoir la leçon</button><button class="btn small" data-act="start" data-id="${id}">M'entraîner</button></div>
-    </article>`).join("")}</div>`, "Mes fiches de révision.", "", "#2c7a56");
+    </article>`).join("")}</div>`, "fiches", "Mes fiches de révision.");
   flag("fiches");
+}
+
+/* =========================================================
+   Nouvelle interface : barre d'onglets, carte « Continuer », pôles Jeux et Moi
+   ========================================================= */
+const TAB_ICONS = {
+  home: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18c3-8 6 2 8-6s5-4 8-8" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="4" cy="18" r="2.2" fill="currentColor"/><circle cx="20" cy="4" r="2.2" fill="currentColor"/></svg>`,
+  games: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="5" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M8 10.5v4M6 12.5h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="11.5" r="1.3" fill="currentColor"/><circle cx="17.6" cy="14" r="1.3" fill="currentColor"/></svg>`,
+  fiches: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/><path d="M9 11h7M9 15h7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  me: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6" stroke="currentColor" stroke-width="2.2" fill="none"/><path d="M8.5 14l-2 7 5.5-3 5.5 3-2-7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg>`
+};
+function tabbar(active) {
+  const T = [["home", "Parcours"], ["games", "Jeux"], ["fiches", "Fiches"], ["me", "Moi"]];
+  return `<nav class="tabbar" aria-label="Navigation principale">${T.map(([k, n]) => `<button class="tab ${k === active ? "on" : ""}" data-act="tab" data-t="${k}" ${k === active ? 'aria-current="page"' : ""}>${TAB_ICONS[k]}<span>${n}</span></button>`).join("")}</nav>`;
+}
+function hubShell(title, inner, active, speakText) {
+  hush(); S = null; L = null;
+  $("#app").style.setProperty("--tc", "#2c7a56");
+  $("#app").classList.add("has-tabs");
+  $("#app").innerHTML = `${header()}<h1 class="hub-title">${esc(title)}</h1>${inner}${tabbar(active)}`;
+  current.speak = speakText || title;
+  window.scrollTo(0, 0);
+}
+function continueTarget() {
+  const r = readiness();
+  if (r.allWon && !earned("examen")) return { act: "start", id: "examen", label: "L'examen blanc", step: "Dernière étape" };
+  const t = r.next, i = THEMES.indexOf(t);
+  return { act: prog.lu[t.id] ? "start" : "lesson", id: t.id, label: t.name, step: `Étape ${i + 1} · ${prog.lu[t.id] ? "Je m'entraîne" : "J'apprends"}` };
+}
+function homeCard() {
+  const r = readiness(), c = continueTarget(), C = 2 * Math.PI * 40;
+  const msg = r.pct >= 95 ? "Tu es prête pour ton Galop 1 !" : r.pct >= 60 ? "Tu y es presque, continue !" : r.pct > 0 ? "Beau début, on continue ?" : "C'est parti pour l'aventure !";
+  return `<section class="home-card">
+    <div class="home-pony">${scene("pas", myColors())}<button class="pony-tag" data-act="pony">${esc(myName())} · changer</button></div>
+    <div class="home-ready">
+      <svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Prête à ${r.pct} pour cent"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="12"/>
+        <circle cx="50" cy="50" r="40" fill="none" stroke="#F2B33D" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C * r.pct / 100).toFixed(1)} ${C.toFixed(1)}" opacity="${r.pct ? 1 : 0}" transform="rotate(-90 50 50)"/>
+        <text x="50" y="57" text-anchor="middle" style="font: 800 22px var(--f-display); fill: #fff">${r.pct}%</text></svg>
+      <div><span class="home-kicker">Prête pour le Galop 1</span><b class="home-msg">${esc(msg)}</b></div>
+    </div>
+    <button class="home-go" data-act="${c.act}" data-id="${c.id}"><span><small>Continuer · ${esc(c.step)}</small><b>${esc(c.label)}</b></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1F6B4C"/><path d="M10 7l5 5-5 5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </section>`;
+}
+const dailyTiles = () => `<div class="duo-tiles">
+  <button class="fun-tile daily ${dailyDone() ? "done" : ""}" data-act="daily" style="--tc:#ff7a2f"><span class="fun-ico">${ICON_FLAME}</span><b>Défi du jour</b><small>${dailyDone() ? "Fait aujourd'hui ✓" : "5 questions · +3 fers"}</small></button>
+  <button class="fun-tile" data-act="blitz" style="--tc:#e9a100"><span class="fun-ico">${ICON_BOLT}</span><b>Défi éclair</b><small>60 s · record ${prog.blitzBest || 0}</small></button>
+</div>`;
+const ICON_BOLT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#F2B33D" stroke="#8a5a00" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+
+function renderGames() {
+  hubShell("Jeux", `
+    ${dailyTiles()}
+    <div class="hub-grid">
+      <button class="fun-tile" data-act="mistakes" style="--tc:#9b59b6"><span class="fun-ico">${art("etrille")}</span><b>Mes erreurs</b><small>${dueMistakes().length ? dueMistakes().length + " à revoir aujourd'hui" : (prog.mistakes || []).length ? "Rien aujourd'hui ✓" : "Aucune erreur"}</small></button>
+      <button class="fun-tile" data-act="ride3d" style="--tc:#e0484a"><span class="fun-ico">${art("selle")}</span><b>Balade en 3D</b><small>Ton poney au pas, trot, galop</small></button>
+      <button class="fun-tile" data-act="start" data-id="examen" style="--tc:#2c7a56"><span class="fun-ico">${rosette(true)}</span><b>Examen blanc</b><small>${prog.best.examen ? `Meilleur : ${prog.best.examen.s}/${prog.best.examen.t}` : "Tout le programme"}</small></button>
+    </div>
+    <h2 class="section-title">S'entraîner par thème</h2>
+    <div class="theme-list">${THEMES.filter(t => !t.exam).map(t => { const b = prog.best[t.id]; return `<button class="theme-row" data-act="start" data-id="${t.id}" style="--tc:${THEME_COLOR[t.id]}">
+      <span class="theme-dot ${earned(t.id) ? "won" : ""}">${earned(t.id) ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>` : THEMES.indexOf(t) + 1}</span>
+      <span class="theme-n">${esc(t.name)}</span><span class="theme-s">${b ? `${b.s}/${b.t}` : ""}</span></button>`; }).join("")}</div>`, "games", "Jeux.");
+}
+function renderMe() {
+  const done = THEMES.filter(t => !t.exam && earned(t.id)).length, lv = level();
+  const nObj = OBJ.reduce((n, [, l]) => n + l.length, 0), okObj = OBJ.reduce((n, [, l]) => n + l.filter(([k]) => prog.obj[k]).length, 0);
+  hubShell("Moi", `
+    <section class="me-card">
+      <div class="pony-big">${miniPony()}</div>
+      <div class="me-txt"><b>${esc(prog.rider || "Ma page")}</b><span>${esc(myName())} · ${lv.name}</span>
+        ${lv.next ? `<div class="meter"><span style="width:${lv.pct}%"></span></div><small>Encore ${lv.next.at - prog.fers} fers pour « ${lv.next.name} »</small>` : "<small>Niveau maximum !</small>"}</div>
+    </section>
+    <div class="me-stats"><span>${rosette(done > 0)}<b>${done}/${THEMES.length - 1}</b> rosettes</span><span>${ICON_FER}<b>${prog.fers}</b> fers</span><span>${ICON_FLAME}<b>${streak()}</b> jour${streak() > 1 ? "s" : ""}</span></div>
+    <div class="hub-grid">
+      <button class="fun-tile" data-act="pony" style="--tc:#b5652f"><span class="fun-ico">${miniPony()}</span><b>Mon poney</b><small>Sa robe, son nom</small></button>
+      <button class="fun-tile" data-act="album" style="--tc:#e0484a"><span class="fun-ico">${rosette(true)}</span><b>Mon album</b><small>${STICKERS.filter(x => x.ok()).length} / ${STICKERS.length} autocollants</small></button>
+      <button class="fun-tile" data-act="obj" style="--tc:#2c7a56"><span class="fun-ico">${art("curepied")}</span><b>Mes objectifs</b><small>${okObj} / ${nObj} cochés</small></button>
+      <button class="fun-tile" data-act="dico" style="--tc:#2e86de"><span class="fun-ico">${art("peigne")}</span><b>Mon petit dico</b><small>${DICO.length} mots</small></button>
+      <button class="fun-tile" data-act="guide" style="--tc:#9b59b6"><span class="fun-ico">${art("etriers")}</span><b>L'examen</b><small>Comment ça marche ?</small></button>
+      <button class="fun-tile" data-act="parents" style="--tc:#557063"><span class="fun-ico">${art("longe")}</span><b>Réglages</b><small>Profil, appareils</small></button>
+    </div>
+    ${factCard()}`, "me", "Moi.");
 }
 
 /* ---------- Mon poney et niveaux ---------- */
@@ -3052,6 +3216,7 @@ document.addEventListener("click", e => {
   else if (a === "factsay") speak(FACTS[prog.fact % FACTS.length]);
   else if (a === "stick") { const st = STICKERS.find(x => x.id === b.dataset.id); $("#sthint").textContent = (st.ok() ? st.name + " : " : "Pour le gagner : ") + st.how + "."; sfx.pop(); }
   else if (a === "mem") memTap(b);
+  else if (a === "tab") ({ home: renderHome, games: renderGames, fiches: renderFiches, me: renderMe })[b.dataset.t]();
   else if (a === "fiches") renderFiches();
   else if (a === "fichesay") { const f = FICHES.find(x => x[0] === b.dataset.id); speak(f[1] + ". " + f[2].join(" ")); }
   else if (a === "print") { try { window.print(); } catch (e) {} }
@@ -3081,7 +3246,7 @@ document.addEventListener("click", e => {
   else if (a === "pname") { prog.pony.name = b.dataset.n; saveProg(); sfx.pop(); renderPony(); }
   else if (a === "guide") renderGuide();
   else if (a === "objtoggle") { prog.obj[b.dataset.k] = !prog.obj[b.dataset.k]; saveProg(); if (prog.obj[b.dataset.k]) sfx.good(); const y = scrollY; renderObj(); scrollTo(0, y); }
-  else if (a === "sound") { prog.sound = !prog.sound; saveProg(); if (!prog.sound) stopHooves(); b.outerHTML = header().match(/<button class="btn round"[\s\S]*?<\/button>/)[0]; }
+  else if (a === "sound") { prog.sound = !prog.sound; saveProg(); if (!prog.sound) stopHooves(); else sfx.pop(); b.classList.toggle("on", prog.sound); b.setAttribute("aria-pressed", String(prog.sound)); const t = b.querySelector("span"); if (t) t.textContent = prog.sound ? "Sons activés" : "Sons coupés"; }
 });
 
 document.documentElement.classList.toggle("big", !!prog.big);
