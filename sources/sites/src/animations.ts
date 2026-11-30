@@ -6,8 +6,21 @@ export function reducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function animateScreen(root: HTMLElement, previousHeading?: string | null) {
+export function animateScreen(root: HTMLElement, previousHeading?: string | null, previousProgress?: { value: number; max: number } | null) {
   if (reducedMotion()) return;
+  // Barre d'avancement : glisse de l'ancienne valeur à la nouvelle (280 ms) au lieu de sauter
+  const bar = root.querySelector<HTMLProgressElement>(".bar progress");
+  if (bar && previousProgress && previousProgress.max === bar.max && previousProgress.value < bar.value) {
+    const from = previousProgress.value, to = bar.value, start = performance.now();
+    bar.value = from;
+    const step = (now: number) => {
+      if (!bar.isConnected) return;
+      const t = Math.min(1, (now - start) / 280);
+      bar.value = from + (to - from) * (1 - (1 - t) ** 3);
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
   const heading = root.querySelector<HTMLElement>(".stage h2");
   if (heading && heading.textContent !== previousHeading) {
     animate(heading, { opacity: [0.4, 1], transform: ["translateY(6px)", "none"] }, transition);

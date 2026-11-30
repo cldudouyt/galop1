@@ -52,7 +52,7 @@ export function Home({ pony, scene, completed, total, lessonsRead, examPassed, p
         </div>
       </div>
       <div className="home-progress-detail">
-        <p>Thèmes réussis : {completed} sur {total}. Pour réussir un thème, il faut au moins 8 bonnes réponses sur 10.</p>
+        <p>Thèmes réussis : {completed} sur {total}. Un thème est réussi avec au moins 80 % de bonnes réponses (8 sur 10).</p>
         <p>Leçons lues : {lessonsRead} sur {total} · Examen blanc : {examPassed ? "réussi !" : "pas encore réussi"}</p>
         <button type="button" data-act="obj">Mes repères au club avec mon moniteur</button>
       </div>

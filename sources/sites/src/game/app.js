@@ -185,6 +185,7 @@ function header(compact = false) {
 }
 function shell(title, inner, speakText, dotsHtml, color) {
   const previousHeading = $(".stage h2")?.textContent;
+  const oldBar = $(".bar progress"), previousProgress = oldBar ? { value: oldBar.value, max: oldBar.max } : null;
   stopRide();
   $("#app").style.setProperty("--tc", color || "#2c7a56");
   $("#app").classList.remove("has-tabs");
@@ -201,7 +202,7 @@ function shell(title, inner, speakText, dotsHtml, color) {
   if (gait) showFootfall(gait);
   const heading = $(".stage h2");
   if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
-  animateScreen($("#app"), previousHeading);
+  animateScreen($("#app"), previousHeading, previousProgress);
   window.scrollTo(0, 0);
 }
 
