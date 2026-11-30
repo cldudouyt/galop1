@@ -1,0 +1,106 @@
+# Chaîne de déploiement de Mon Galop 1 depuis GitHub (dépôt de référence depuis le 30/11/2026).
+#
+#   build → tests → production (AUTOMATIQUE après tests, branche main) → vérification du commit servi → tests en ligne
+#
+# Secret à définir dans GitHub (Settings → Secrets and variables → Actions → New repository secret) :
+#   CLOUDFLARE_API_TOKEN : jeton Cloudflare « Edit Cloudflare Workers »
+# Les demandes de fusion et les autres branches sont construites et testées, jamais déployées.
+
+name: Construire, tester et déployer
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PLAYWRIGHT_VERSION: "1.63.0"
+  PRODUCTION_URL: "https://galop1.cldudouyt.workers.dev/"
+  CLOUDFLARE_ACCOUNT_ID: "60df85a9150330c8c309b7cdaf5be746"   # identifiant de compte, non secret
+
+jobs:
+  build:
+    name: Construction
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix sources/sites --no-audit --no-fund
+      - run: python3 tools/cloudflare/build.py
+      - run: cat dist/release.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          include-hidden-files: true
+          retention-days: 30
+
+  test:
+    name: Tests (version construite)
+    needs: build
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - run: npm ci --no-audit --no-fund
+      - name: Parcours de bout en bout
+        run: |
+          node tools/cloudflare/serve.js "$PWD/dist" 8787 &
+          sleep 1
+          BASE_URL=http://localhost:8787/ node tests/e2e/run.cjs
+      - name: Mise à jour PWA depuis l'ancienne version
+        run: node tests/e2e/pwa-update.local.cjs production/2026-11-28_v527fe2ee_chatgpt dist
+
+  deploy:
+    name: Mise en production Cloudflare
+    needs: [build, test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://galop1.cldudouyt.workers.dev/
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - name: Vérifier la présence du jeton Cloudflare
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Secret CLOUDFLARE_API_TOKEN absent : Settings → Secrets and variables → Actions"; exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npx wrangler deploy --env=""
+      - name: Vérifier que la production sert ce commit
+        run: node tools/cloudflare/verify-release.cjs "$PRODUCTION_URL" "$GITHUB_SHA"
+      - run: npx wrangler deployments list --env="" | head -20
+
+  test_production:
+    name: Tests sur le site en ligne
+    needs: deploy
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci --no-audit --no-fund
+      - run: BASE_URL=$PRODUCTION_URL node tests/e2e/run.cjs

@@ -7,5 +7,5 @@ const [origin, expected] = process.argv.slice(2);
     }
     await new Promise(resolve=>setTimeout(resolve,5000));
   }
-  throw new Error("Production does not serve the expected clean GitLab commit "+expected);
+  throw new Error("Production does not serve the expected clean commit "+expected);
 })().catch(error=>{console.error(error.message);process.exitCode=1});
