@@ -44,7 +44,7 @@ function groomMissionCard() {
   return `<article class="stop mission-card ${done ? "" : "current-stop"}">
     <div class="stop-head">
       <div class="medal" aria-hidden="true">${done ? rosette(true, "map-rosette") : art("etrille")}</div>
-      <div><h3>${GROOM_MISSION_TITLE}</h3><p>Choisis les bons outils et fais le pansage.</p></div>
+      <div><h3 aria-level="2">${GROOM_MISSION_TITLE}</h3><p>Choisis les bons outils et fais le pansage.</p></div>
     </div>
     ${done ? '<p class="topic-status">Rosette de pansage gagnée</p>' : ""}
     <div class="acts"><button class="btn" data-act="groom-mission">${done ? "Voir ma rosette" : mission ? "Continuer ma mission" : "Commencer ma mission"}</button></div>

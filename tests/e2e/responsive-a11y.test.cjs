@@ -64,3 +64,30 @@ test("balade 3D : se charge sans erreur avec « réduire les animations » activ
   assert.ok(a.length > 0);
   assert.deepEqual(page.errors, []); await ctx.close();
 });
+
+test("320 px : aucun débordement et aucun texte de moins de 13 px sur les écrans principaux", async ({ browser, assert }) => {
+  const { ctx, page } = await freshPage(browser, { viewport: { width: 320, height: 780 } });
+  await page.goto(BASE_URL); await createPlayer(page, "Léa");
+  const home = async () => { if (!(await page.locator("nav >> text=Parcours").count())) await page.click("[data-act=home] >> nth=0"); await page.waitForSelector("nav >> text=Parcours"); };
+  const go = {
+    "parcours": async () => { await home(); await page.click("nav >> text=Parcours"); },
+    "leçon": async () => { await home(); await page.click("[data-act=lesson] >> nth=0"); },
+    "jour J": async () => { await home(); await page.click("nav >> text=Parcours"); await page.click("[data-act=jj-open] >> nth=0"); },
+    "jeux": async () => { await home(); await page.click("nav >> text=Jeux"); },
+    "mission pansage": async () => { await home(); await page.click("nav >> text=Jeux"); await page.click("[data-act=groom-mission] >> nth=0"); },
+    "fiches": async () => { await home(); await page.click("nav >> text=Fiches"); },
+    "objectifs": async () => { await home(); await page.click("nav >> text=Moi"); await page.click("[data-act=obj]"); },
+    "dico": async () => { await home(); await page.click("nav >> text=Moi"); await page.click("[data-act=dico]"); },
+  };
+  const problems = [];
+  for (const [name, fn] of Object.entries(go)) {
+    await fn(); await page.waitForTimeout(250);
+    const r = await page.evaluate(() => ({
+      over: document.documentElement.scrollWidth > innerWidth,
+      tiny: [...document.querySelectorAll("body *")].filter(e => !e.closest("svg") && e.getBoundingClientRect().width > 0 && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13).map(e => `« ${e.textContent.trim().slice(0, 20)} » ${getComputedStyle(e).fontSize}`).slice(0, 3) }));
+    if (r.over) problems.push(`${name} : débordement horizontal`);
+    if (r.tiny.length) problems.push(`${name} : texte trop petit ${r.tiny.join(", ")}`);
+  }
+  assert.deepEqual(problems, [], problems.join("\n"));
+  assert.deepEqual(page.errors, []); await ctx.close();
+});

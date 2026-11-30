@@ -6,7 +6,7 @@
 
 #app.has-tabs .top { min-height: 48px; }
 .logo-title { display: flex; flex-direction: column; gap: 2px; text-align: left; line-height: 1.05; }
-.logo-title small { font: 700 .8rem var(--f-body); color: var(--muted); overflow-wrap: anywhere; }
+.logo-title small { font: 700 .9rem var(--f-body); color: var(--muted); overflow-wrap: anywhere; }
 
 .home-card {
   display: grid;
@@ -186,7 +186,7 @@
   .home-pony .pony-tag { bottom: 4px; }
   .home-go { padding: 8px 11px; border-radius: 15px; }
   .home-go svg { width: 28px; height: 28px; }
-  .route-here { font-size: .75rem; }
+  .route-here { font-size: .875rem; }
 }
 @media print {
   body:has(.revision-grid) .tabbar { display: none; }
