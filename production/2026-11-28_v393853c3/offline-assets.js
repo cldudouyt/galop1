@@ -1,0 +1,2 @@
+self.GALOP_CACHE = "galop-1-cl1fx11j";
+self.GALOP_ASSETS = ["/","/assets/index-cl1fx11j.css","/assets/index-cl1fx11j.js","/assets/ride-scene-cl1fx11j.js","/assets/three-r160-cl4.js","/assets/gltf-loader-cl4.js","/assets/bgu-cl4.js","/assets/horse-rig-cl9.js","/assets/poney-cl4.glb","/assets/horse-look-cl5.js","/assets/room-env-cl5.js","/assets/tack3d-cl8.js","/icons/galop-192.png","/icons/galop-512.png","/images/pansage-detail.webp","/images/pansage-epaule.webp","/manifest.webmanifest"];

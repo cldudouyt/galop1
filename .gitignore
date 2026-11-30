@@ -1,4 +1,4 @@
-/dist/
-/node_modules/
-/playwright-report/
-/test-results/
+dist/
+node_modules/
+
+/sources/sites/public/assets/

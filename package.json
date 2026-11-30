@@ -1,27 +1,16 @@
 {
   "name": "mon-galop-1",
   "private": true,
-  "type": "module",
+  "description": "Mon Galop 1 — révision du Galop 1 d'équitation (outils de construction, de déploiement et de tests)",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build && node scripts/build-offline.mjs",
-    "test": "npm run test:sw && playwright test",
-    "typecheck": "tsc --noEmit",
-    "test:sw": "node --test tests/sw.test.mjs"
-  },
-  "dependencies": {
-    "dompurify": "^3.5.0",
-    "motion": "12.42.2",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "three": "0.187.0"
+    "build": "python3 tools/cloudflare/build.py",
+    "serve": "node tools/cloudflare/serve.js \"$PWD/dist\" 8787",
+    "test": "BASE_URL=${BASE_URL:-http://localhost:8787/} node tests/e2e/run.cjs",
+    "test:pwa": "node tests/e2e/pwa-update.local.cjs production/2026-11-28_v527fe2ee_chatgpt dist",
+    "deploy:production": "wrangler deploy --env=\"\""
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "@types/three": "0.187.0",
-    "typescript": "^5.9.3",
-    "vite": "^7.3.8"
+    "playwright": "1.63.0",
+    "wrangler": "4.167.0"
   }
 }

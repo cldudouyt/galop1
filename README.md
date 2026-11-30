@@ -1,40 +1,46 @@
 # Mon Galop 1
 
-Application de révision du Galop 1 d’équitation. L’accueil reprend la carte, le parcours et les quatre onglets de la version Cloudflare, dont la base est disponible dans le [commit 4bca80c](https://github.com/cldudouyt/galop1/tree/4bca80c676ba7a4845e047b5fd883b7296bf2f3d).
+Site de révision du Galop 1 d'équitation (FFE), pensé pour les enfants.
+En ligne : https://galop1.cldudouyt.workers.dev/ (Cloudflare Workers).
 
-## Développement
+Parcours en 8 étapes et examen blanc, leçons illustrées et lues à voix haute, jeux (défi du jour, défi éclair,
+révision express, mission pansage, nœud de sécurité, examen pratique), fiches imprimables, check-list du jour J,
+balade en 3D aux allures justes (pas 4 temps, trot diagonal, galop 3 temps), profils multiples avec sauvegarde
+exportable, fonctionnement hors ligne. Aucune donnée n'est envoyée à un serveur.
 
-Node.js 22.12 ou plus récent et npm.
+## Organisation du dépôt
 
-```sh
-npm ci
-npm run dev
-npm run typecheck
-npm run build
-npx playwright install chromium
-npm test
+| Dossier | Contenu |
+|---|---|
+| `CLAUDE.md` | Document de pilotage produit, design et technique (règles à suivre) |
+| `docs/BASELINE.md` | État de la production, stockage, Service Worker, protocole de déploiement et de retour arrière |
+| `production/2026-11-28_v393853c3/` | Copie exacte de la version précédente (pour comparaison et retour arrière) ; la version actuelle est reconstruite par `build.py` |
+| `production/2026-11-28_v527fe2ee_chatgpt/` | Version de base compilée (React/Vite) sur laquelle s'appliquent les correctifs |
+| `tools/cloudflare/` | `build.py` (construit `dist/`), `deploy.sh` (secours), serveur local de test |
+| `wrangler.jsonc`, `.gitlab-ci.yml` | Configuration Cloudflare et chaîne de déploiement GitLab |
+| `tools/3d/` | Balade 3D : allures, rendu du poney, harnachement, modèle Quaternius (CC0) |
+| `tools/vendor/three-r160/` | three.js r160 (licence MIT) |
+| `tests/e2e/` | Tests bout en bout Playwright (profils, sauvegardes, hors ligne, responsive, clavier) |
+| `index.html` | Ancienne version monofichier (historique, n'est plus celle en ligne) |
+
+## Utilisation
+
+```
+npm ci                 # installe playwright (tests) et wrangler (déploiement)
+npm run build          # construit dist/
+npm run serve &        # serveur local http://localhost:8787/
+npm test               # 12 tests bout en bout
+npm run test:pwa       # mise à jour depuis l'ancienne version
 ```
 
-- `src/Home.tsx`, `src/ClubNavigation.tsx` et `src/ui.tsx` contiennent les éléments d’interface React écrits en TypeScript.
-- `src/animations.ts` centralise les effets Motion et respecte le réglage système qui réduit les animations.
-- `src/game` contient les modules du jeu, dont les leçons, les exercices et les profils. Les données de partie restent dans le navigateur et peuvent être transférées par fichier.
-- `src/game/ride-scene.ts` contient le modèle et le moteur de la balade. Il est chargé à l’ouverture de la balade. Les allures restent accessibles en dessin lorsque WebGL 2 est indisponible.
-- `npm run build` génère le site dans `dist/` et prépare les ressources pour le mode hors connexion.
+Déploiement : GitLab CI (`.gitlab-ci.yml`) — construction et tests automatiques ; mise en production automatique après les tests sur la branche `main`, puis tests sur le site en ligne. Détails et retour arrière : `docs/BASELINE.md` §6.
 
-## Publication sur Cloudflare Workers
+Le contenu suit le programme officiel des Galops de la FFE ; en cas de doute, c'est le moniteur qui a raison.
 
-Le site est publié sur le Worker `galop1` avec les ressources statiques compilées dans `dist/`.
-Le fichier `wrangler.jsonc` fixe la configuration du déploiement sans toucher aux données
-de progression enregistrées localement dans les navigateurs.
+## Mise à jour du 29 novembre 2026 — sources réconciliées
 
-Pour les déploiements automatiques, configurer **Workers & Pages → galop1 → Settings → Builds** :
+La construction de production utilise désormais le code React/Vite de `sources/sites/`, avec les corrections mobile, sauvegardes, progression et images. Les ajouts Cloudflare sont portés dans `src/game/club-exam.js` et les sources existantes : check-list, examen pratique, illustrations à pied, accessibilité et fiche À pied. Le poney Quaternius et son animation sont conservés dans `tools/3d/`.
 
-- Dépôt : `cldudouyt/galop1`, branche de production : `main`
-- Dossier racine : racine du dépôt
-- Build command : `npm run build`
-- Deploy command : `npx wrangler deploy`
+`npm ci --prefix sources/sites` installe le projet applicatif. `npm run build` à la racine prépare les assets 3D, lance 9 tests unitaires, TypeScript et Vite, puis produit `dist/`. La chaîne GitLab exécute ensuite 14 tests de parcours et le test de mise à jour PWA. Le déploiement est automatique sur main après réussite des tests ; il vérifie le commit servi dans `/release.json` avant les tests en production.
 
-Le build génère les ressources hors connexion et le Service Worker versionné.
-Pour vérifier le résultat, ouvrir `https://galop1.cldudouyt.workers.dev/sw.js` :
-le script publié doit contenir `self.GALOP_CACHE = "galop-1-..."` directement
-et une stratégie de navigation avec `fetch(event.request)` prioritaire.
+Les anciens paragraphes décrivent l'organisation précédente. Voir `docs/SITES_IMPORT.md` pour l'état de la réconciliation.

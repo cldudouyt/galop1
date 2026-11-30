@@ -1,9 +1,13 @@
+// Configuration Cloudflare Workers de Mon Galop 1 (site statique, aucun code serveur).
+// dist/ est produit par `python3 tools/cloudflare/build.py` ; dist/_headers fixe les règles de cache.
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "galop1",
-  "compatibility_date": "2026-11-28",
+  "compatibility_date": "2026-11-27",
+  "workers_dev": true,
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
-  }
+  },
+  "observability": { "enabled": true }
 }

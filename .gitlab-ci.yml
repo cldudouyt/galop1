@@ -1,0 +1,78 @@
+# Chaîne de déploiement de Mon Galop 1 (voir CLAUDE.md §8 « Livraisons Cloudflare »).
+#
+#   build → test → production (AUTOMATIQUE après tests, branche main) → tests sur la production
+#   (pas de prévisualisation en ligne : choix du propriétaire, 28/11/2026)
+#
+# Variables CI/CD à définir dans GitLab (Settings → CI/CD → Variables) :
+#   CLOUDFLARE_API_TOKEN   masquée + protégée : jeton Cloudflare « Edit Cloudflare Workers »
+#   CLOUDFLARE_ACCOUNT_ID  identifiant du compte Cloudflare
+# Sans CLOUDFLARE_API_TOKEN, les étapes de déploiement sont simplement ignorées.
+
+stages: [build, test, production, verify]
+
+variables:
+  PLAYWRIGHT_VERSION: "1.63.0"
+  PRODUCTION_URL: "https://galop1.cldudouyt.workers.dev/"
+
+# Construit dist/ à partir de la base compilée + nos correctifs (build reproductible)
+build:
+  stage: build
+  image: node:22
+  script:
+    - npm ci --prefix sources/sites --no-audit --no-fund
+    - python3 tools/cloudflare/build.py
+    - ls -R dist | head -40
+  artifacts:
+    paths: [dist/]
+    expire_in: 30 days
+
+# Tests bout en bout contre la version construite, servie localement
+test:
+  stage: test
+  image: mcr.microsoft.com/playwright:v$PLAYWRIGHT_VERSION-noble
+  needs: [build]
+  script:
+    - npm ci --no-audit --no-fund
+    - node tools/cloudflare/serve.js "$PWD/dist" 8787 &
+    - sleep 1
+    - BASE_URL=http://localhost:8787/ node tests/e2e/run.cjs
+    - node tests/e2e/pwa-update.local.cjs production/2026-11-28_v527fe2ee_chatgpt dist
+
+.wrangler:
+  image: node:22
+  before_script:
+    - export PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+    - npm ci --no-audit --no-fund
+  rules:
+    - if: $CLOUDFLARE_API_TOKEN == null || $CLOUDFLARE_API_TOKEN == ""
+      when: never
+
+# Production : automatiquement depuis main après les tests (demande du propriétaire, 29/11/2026)
+deploy_production:
+  extends: .wrangler
+  stage: production
+  needs: [build, test]
+  environment:
+    name: production
+    url: $PRODUCTION_URL
+  script:
+    - npx wrangler deploy --env=""
+    - node tools/cloudflare/verify-release.cjs "$PRODUCTION_URL" "$CI_COMMIT_SHA"
+    - npx wrangler deployments list --env="" | head -20
+  rules:
+    - !reference [.wrangler, rules]
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: on_success
+      allow_failure: false
+
+# Après la mise en production : les 12 tests contre le site en ligne (profils fictifs, navigateurs vierges)
+test_production:
+  stage: verify
+  image: mcr.microsoft.com/playwright:v$PLAYWRIGHT_VERSION-noble
+  needs: [deploy_production]
+  script:
+    - npm ci --no-audit --no-fund
+    - BASE_URL=$PRODUCTION_URL node tests/e2e/run.cjs
+  rules:
+    - !reference [.wrangler, rules]
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
