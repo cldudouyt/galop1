@@ -208,13 +208,15 @@ function shell(title, inner, speakText, dotsHtml, color) {
 
 const MAP_ICON = {
   corps: () => horse({ viewBox: "36 -2 150 165", colors: ROBES.alezan.colors }),
-  robes: () => horse({ viewBox: "36 -2 150 165", colors: ROBES.gris.colors }),
-  materiel: () => art("etrille"),
-  pansage: () => art("douce"),
+  // Les 3 robes du Galop 1 : alezan, bai (crins noirs), noir
+  robes: () => `<svg viewBox="0 0 48 48" role="img" aria-label="Alezan, bai et noir"><circle cx="16" cy="19" r="11" fill="${ROBES.alezan.colors.body}" stroke="#fff" stroke-width="2"/><path d="M10 12c3-3 8-4 12-2" stroke="${ROBES.alezan.colors.mane}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="32" cy="19" r="11" fill="${ROBES.bai.colors.body}" stroke="#fff" stroke-width="2"/><path d="M26 12c3-3 8-4 12-2" stroke="${ROBES.bai.colors.mane}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="24" cy="32" r="11" fill="${ROBES.noir.colors.body}" stroke="#fff" stroke-width="2"/><path d="M18 25c3-3 8-4 12-2" stroke="#5a524c" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+  materiel: () => art("selle"),
+  pansage: () => art("etrille"),
   securite: () => horse({ viewBox: "36 -2 150 165", colors: ROBES.bai.colors, ears: "arriere" }),
   apied: () => art("licol"),
-  acheval: () => art("selle"),
-  vie: () => horse({ viewBox: "36 -2 150 165", colors: ROBES.noir.colors }),
+  acheval: () => art("etriers"),
+  // L'écurie du club
+  vie: () => `<svg viewBox="-5 -3 58 58" role="img" aria-label="L'écurie du club"><path d="M5 22L24 8l19 14v19H5z" fill="#c0463c" stroke="#7d2a23" stroke-width="1.5" stroke-linejoin="round"/><path d="M3 23L24 7l21 16" fill="none" stroke="#f4ead7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="16" y="25" width="16" height="16" fill="#f4ead7"/><path d="M16 25l16 16M32 25L16 41" stroke="#c0463c" stroke-width="2"/><rect x="16" y="25" width="16" height="16" fill="none" stroke="#7d2a23" stroke-width="1.5"/><circle cx="24" cy="17" r="3" fill="#f4ead7" stroke="#7d2a23"/><path d="M2 41h44" stroke="#6b8f3e" stroke-width="2.5" stroke-linecap="round"/></svg>`,
   examen: () => rosette(true, "map-rosette")
 };
 
