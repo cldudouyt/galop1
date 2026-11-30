@@ -303,7 +303,7 @@ const LESSONS = {
     { title: "Changer de côté et éloigner son cheval", visual: () => V(horse({ colors: ROBES.alezan.colors, tack: ["licol"], marker: { x: 300, y: 190, note: "Main sur les côtes" } })),
       text: "<ul><li>Pour <b>changer de côté</b>, je préviens mon cheval, puis je passe là où mon moniteur me l’indique. Je garde de la place autour du cheval.</li><li>Pour l'<b>éloigner de moi</b>, je pose ma main sur son épaule ou ses côtes et je pousse doucement, en lui parlant.</li><li>Pour <b>capter son attention</b> au box, je l'appelle par son nom avant d'entrer.</li></ul>" },
     { title: "La sécurité à cheval", text: "<ul><li>Le <b>casque</b>, toujours, même au pas.</li><li>Je garde au moins <b>une longueur de cheval</b> avec celui de devant.</li><li>Quand on se croise : <b>main gauche contre main gauche</b>.</li><li>Pour doubler, je passe <b>loin</b>, et je préviens.</li><li>J'écoute mon <b>moniteur</b> et je le préviens au moindre problème.</li></ul>" },
-    { title: "Bien équipée", text: "<ul><li>Un <b>casque</b> bien attaché pour monter.</li><li>Des <b>chaussures fermées</b> ou des bottes : un cheval peut te marcher sur le pied.</li><li>Des vêtements près du corps.</li><li>À l'écurie, on <b>marche</b> et on <b>parle doucement</b>.</li></ul>" }
+    { title: "Mon équipement", text: "<ul><li>Un <b>casque</b> bien attaché pour monter.</li><li>Des <b>chaussures fermées</b> ou des bottes : un cheval peut te marcher sur le pied.</li><li>Des vêtements près du corps.</li><li>À l'écurie, on <b>marche</b> et on <b>parle doucement</b>.</li></ul>" }
   ],
   apied: [
     { title: "Avant de partir", visual: () => V(horse({ colors: ROBES.bai.colors, tack: ["licol"], marker: { x: 208, y: 162, note: "À l'épaule" } })),
@@ -330,10 +330,10 @@ const LESSONS = {
     { title: "Après la séance", text: "<ul><li>Pour aller au terrain avec le filet, je passe les rênes par-dessus sa tête et je le <b>mène à pied</b>.</li><li>À la fin : je <b>dessèle</b> et j'<b>enlève le filet</b> (après avoir mis le licol).</li><li>Je <b>lave le mors</b> à l'eau.</li><li>Je <b>range</b> la selle et le filet dans la <b>sellerie</b>.</li><li>Je m'occupe de mon cheval : un coup de brosse, je vérifie qu'il n'est pas blessé.</li></ul>" }
   ],
   vie: [
-    { title: "Ce qu'il mange", text: "<p>Le cheval est <b>herbivore</b> : il mange surtout de l'<b>herbe</b> et du <b>foin</b> (de l'herbe séchée). Il mange un peu toute la journée.</p><p>Il doit toujours avoir de l'<b>eau propre</b> : il boit souvent plus de 30 litres par jour !</p>" },
+    { title: "Ce qu'il mange", text: "<p>Le cheval est <b>herbivore</b> : il mange surtout de l'<b>herbe</b> et du <b>foin</b> (de l'herbe séchée). Il mange un peu toute la journée.</p><p>Il doit toujours avoir de l'<b>eau propre</b> : il boit souvent entre 20 et 50 litres par jour !</p>" },
     { title: "Sa famille", visual: () => V(family()),
       text: "<ul><li>La maman : la <b>jument</b>.</li><li>Le papa : l'<b>étalon</b>.</li><li>Le bébé : le <b>poulain</b>, ou la <b>pouliche</b> si c'est une fille.</li><li>Un mâle qui ne peut pas avoir de bébés : le <b>hongre</b>.</li></ul>" },
-    { title: "Un animal de troupeau", text: "<p>Dans la nature, les chevaux vivent en <b>troupeau</b>. Il aime avoir des copains et n'aime pas rester tout seul.</p><p>Le cheval est une <b>proie</b> : quand il a peur, son réflexe est de <b>s'enfuir</b>. C'est pour ça qu'on évite les gestes brusques.</p>" },
+    { title: "Un animal de troupeau", text: "<p>Dans la nature, les chevaux vivent en <b>troupeau</b>. Le cheval aime avoir des copains et n'aime pas rester tout seul.</p><p>Le cheval est une <b>proie</b> : quand il a peur, son réflexe est de <b>s'enfuir</b>. C'est pour ça qu'on évite les gestes brusques.</p>" },
     { title: "Sa maison", text: "<p>Au club, le cheval vit dans un <b>box</b> (sa chambre à l'écurie) ou au <b>pré</b> (un champ d'herbe).</p>",
       tip: "Le cheval peut dormir debout ! Ses jambes se bloquent pour qu'il ne tombe pas." },
     { title: "La FFE et ta licence", text: "<p>La <b>FFE</b>, c'est la <b>Fédération Française d'Équitation</b>. Elle organise l'équitation en France et les galops.</p><p>Ta <b>licence</b> t'assure quand tu montes et permet d'enregistrer tes galops.</p>" },
