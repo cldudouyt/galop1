@@ -11,6 +11,8 @@
     "verify": "npm run test:unit && npm run typecheck && npm run build"
   },
   "dependencies": {
+    "@fontsource/andika": "5.3.0",
+    "@fontsource/baloo-2": "5.3.0",
     "dompurify": "^3.5.0",
     "motion": "12.42.2",
     "react": "^19.3.1",

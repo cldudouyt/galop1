@@ -1,3 +1,9 @@
+// Polices hébergées avec le site (licence SIL OFL 1.1) : pas d'appel à Google Fonts, fonctionne hors connexion
+import "@fontsource/baloo-2/latin-600.css";
+import "@fontsource/baloo-2/latin-700.css";
+import "@fontsource/baloo-2/latin-800.css";
+import "@fontsource/andika/latin-400.css";
+import "@fontsource/andika/latin-700.css";
 import "./styles.css";
 import "./club-layout.css";
 import { startGalop } from "./game/app.js";

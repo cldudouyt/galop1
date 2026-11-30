@@ -12,6 +12,7 @@ const paths = (await readdir("dist", { recursive: true, withFileTypes: true }))
   .map(entry => posix.join(entry.parentPath, entry.name).replace(/^dist/, ""))
   .map(path => path === "/index.html" ? "/" : path)
   .filter(path => path !== "/sw.js" && path !== "/offline-assets.js")
+  .filter(path => !path.endsWith(".woff"))   // anciens formats de police : jamais utilisés par les navigateurs actuels (woff2)
   .sort();
 
 const versionHash = createHash("sha256");
