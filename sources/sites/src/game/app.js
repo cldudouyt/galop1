@@ -565,10 +565,14 @@ function feedback(ok, explain, fer = true) {
   saveRound(true);
   const praise = ["Bravo !", "Super !", "Génial !", "Bien joué !", "Trop fort !"][Math.floor(Math.random() * 5)];
   const streak = ok && S && S.streak >= 3 ? `<span class="streak">Série de ${S.streak} !</span>` : "";
+  // Erreur : un mot qui encourage, puis la bonne réponse écrite en toutes lettres (pas seulement en couleur)
+  const retry = ["Pas tout à fait…", "Pas encore !", "Observe bien :", "On apprend en se trompant !"][Math.floor(Math.random() * 4)];
+  const round = S && S.rounds && S.rounds[S.i];
+  const answer = !ok && round && round.type === "choice" && typeof round.answer === "string" ? `<b class="fb-answer">La bonne réponse : ${esc(round.answer)}.</b> ` : "";
   return `<div class="feedback ${ok ? "good" : "bad"}" role="status">
     <div class="fb-row">${mascot(ok)}<div class="fb-txt">
-      <strong>${ok ? praise + (fer && S.roundEarned ? " +1 fer" : "") : "Presque !"}</strong> ${streak}
-      <p>${esc(explain)}</p></div></div>
+      <strong>${ok ? praise + (fer && S.roundEarned ? " +1 fer" : "") : retry}</strong> ${streak}
+      <p>${answer}${esc(explain)}</p></div></div>
     <div class="row-end"><button class="btn main big" data-act="next">Suivant →</button></div></div>`;
 }
 function next() {
@@ -600,7 +604,7 @@ function answer(btn) {
   result(ok, btn);
   if (!ok) recordMistake(r); else forgetMistake(r);
   showFeedback(ok, r.explain);
-  current.speak = (ok ? "Bravo ! " : "Presque ! ") + r.explain;
+  current.speak = (ok ? "Bravo ! " : `La bonne réponse : ${r.answer}. `) + r.explain;
   $("#fb").scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "nearest" });
 }
 
@@ -1455,8 +1459,8 @@ function lessonCheck(btn) {
   if (ok) { forgetMistake(q); prog.fers++; saveProg(); flyFer(btn); sfx.good(); setTimeout(() => { const f = $("#fers-n"); if (f) f.textContent = prog.fers; }, 700); }
   else { btn.classList.add("bad"); sfx.bad(); recordMistake(q); }
   const fb = $("#mcfb" + btn.dataset.q); fb.className = "mc-fb " + (ok ? "ok" : "ko");
-  fb.textContent = (ok ? "Bravo ! +1 fer. " : "Presque ! ") + q.explain;
-  speak((ok ? "Bravo ! " : "Presque ! ") + q.explain);
+  fb.textContent = (ok ? "Bravo ! +1 fer. " : `Pas tout à fait. La bonne réponse : ${q.answer}. `) + q.explain;
+  speak((ok ? "Bravo ! " : `La bonne réponse : ${q.answer}. `) + q.explain);
 }
 
 /* ---------- Mon poney et niveaux ---------- */
