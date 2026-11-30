@@ -236,6 +236,11 @@ const ICON_FLAME = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1
 const ICON_JUMP = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="2.4" height="15" rx="1" fill="#2f6b4f"/><rect x="18.6" y="6" width="2.4" height="15" rx="1" fill="#2f6b4f"/><rect x="2" y="12" width="20" height="2.6" rx="1.3" fill="#fff" stroke="#b8322a" stroke-width=".8"/><path d="M5.5 12h3v2.6h-3zM11 12h3v2.6h-3zM16.5 12h2v2.6h-2z" fill="#d9473d"/><path d="M1.5 21h21" stroke="#8a6a3a" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 const ICON_RETRY = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#efe4f7"/><path d="M17.6 9.2A6.2 6.2 0 1 0 18 14" fill="none" stroke="#7b3fa0" stroke-width="2.2" stroke-linecap="round"/><path d="M18.6 4.8l-.6 4.8-4.7-.9z" fill="#7b3fa0"/><path d="M10.6 10.2a1.6 1.6 0 1 1 2.2 1.5c-.6.3-.8.6-.8 1.2" fill="none" stroke="#7b3fa0" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="15.2" r=".95" fill="#7b3fa0"/></svg>`;
 const ICON_TRAIL = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="6" r="2.6" fill="#f2b33d"/><path d="M1 15.5c3-4 6-5 9-2.5 2.5-3 6.5-4.5 13 0V22H1z" fill="#7fb069"/><path d="M1 18c4-3 8-2.5 11-1 3 1.5 6.5 1 11-1.5V22H1z" fill="#4f8a3c"/><path d="M12 22c-.6-2 .4-3.4 2.6-4.4" fill="none" stroke="#e8d3a3" stroke-width="2.2" stroke-linecap="round"/><path d="M5 11.5v-3M5 8.5l-1.6 2M5 8.5l1.6 2" stroke="#2f5d2a" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+const ICON_CHECKLIST = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="19" rx="2.5" fill="#fff" stroke="#2c7a56" stroke-width="1.6"/><rect x="8.5" y="1.6" width="7" height="3.4" rx="1.2" fill="#2c7a56"/><path d="M7 10l1.5 1.5L11 9M7 16l1.5 1.5L11 15" fill="none" stroke="#2c7a56" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 10.5h4M13 16.5h4" stroke="#9fc6b2" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+const ICON_NOTEBOOK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H18a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 19.5z" fill="#efe4f7" stroke="#7b3fa0" stroke-width="1.5"/><path d="M8 2v20" stroke="#7b3fa0" stroke-width="1.5"/><path d="M11 8h6M11 12h6M11 16h4" stroke="#7b3fa0" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+const ICON_BOOK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5.5c3.5-1.6 6.8-1.4 10 .8v15c-3.2-2.2-6.5-2.4-10-.8z" fill="#e3effb" stroke="#2e6fb5" stroke-width="1.4" stroke-linejoin="round"/><path d="M22 5.5c-3.5-1.6-6.8-1.4-10 .8v15c3.2-2.2 6.5-2.4 10-.8z" fill="#fff" stroke="#2e6fb5" stroke-width="1.4" stroke-linejoin="round"/><text x="7" y="15.5" font-size="7" font-weight="700" text-anchor="middle" fill="#2e6fb5" font-family="sans-serif">A</text><path d="M14.5 10h5M14.5 13h5M14.5 16h3.5" stroke="#8fb5de" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+const ICON_PLAYERS = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="7.5" r="3.4" fill="#557063"/><path d="M2 20c0-4 2.9-6.5 6.5-6.5S15 16 15 20z" fill="#557063"/><circle cx="16.5" cy="8.5" r="3" fill="#a8bdb2"/><path d="M13.6 14.3c.9-.5 1.9-.8 2.9-.8 3.2 0 5.5 2.3 5.5 6.5h-5.2" fill="#a8bdb2"/></svg>`;
+const ICON_STICKER = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="#fde7e4" stroke="#c4524b" stroke-width="1.5" stroke-linejoin="round"/><path d="M16 3v3.5A1.5 1.5 0 0 0 17.5 8H21" fill="#f7c3bd" stroke="#c4524b" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 7.5l1.4 2.9 3.2.4-2.3 2.2.6 3.1-2.9-1.5-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z" fill="#f2b33d" stroke="#a86f00" stroke-width=".8" stroke-linejoin="round"/></svg>`;
 const ICON_BOLT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#f2b33d" stroke="#8a5a00" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 
 function dailyTiles(status) {
@@ -393,11 +398,11 @@ function renderProfile() {
     <div class="me-stats"><span>${rosette(rosettes > 0)}<b>${rosettes} / ${topics.length + 1}</b> rosettes</span><span>${ICON_FER}<b>${prog.fers}</b> fers</span></div>
     <div class="hub-grid">
       ${clubTile("pony", miniPony(), "Mon poney", "Sa robe et son nom", "#b5652f")}
-      ${clubTile("album", rosette(true), "Mon album", `${STICKERS.filter(sticker => sticker.ok()).length} / ${STICKERS.length} autocollants`, "#d26b66")}
-      ${clubTile("obj", art("curepied"), "Mes objectifs", `${objectives.done} / ${objectives.total} cochés`, "#2c7a56")}
-      ${clubTile("saved-answers", art("peigne"), "Mes réponses", "Retrouver mes essais", "#9b59b6")}
-      ${clubTile("dico", art("selle"), "Mon petit dico", `${DICO.length} mots du Galop 1`, "#2e86de")}
-      ${clubTile("players", art("longe"), "Changer de joueur", "Profils et sauvegardes", "#557063")}
+      ${clubTile("album", ICON_STICKER, "Mon album", `${STICKERS.filter(sticker => sticker.ok()).length} / ${STICKERS.length} autocollants`, "#d26b66")}
+      ${clubTile("obj", ICON_CHECKLIST, "Mes objectifs", `${objectives.done} / ${objectives.total} cochés`, "#2c7a56")}
+      ${clubTile("saved-answers", ICON_NOTEBOOK, "Mes réponses", "Retrouver mes essais", "#9b59b6")}
+      ${clubTile("dico", ICON_BOOK, "Mon petit dico", `${DICO.length} mots du Galop 1`, "#2e86de")}
+      ${clubTile("players", ICON_PLAYERS, "Changer de joueur", "Profils et sauvegardes", "#557063")}
     </div>
     <div class="row-start"><span class="profile-sound">Sons du jeu ${soundButton()}</span></div>
     ${factCard()}`, "profile");

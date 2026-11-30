@@ -52,8 +52,8 @@ export function Home({ pony, scene, completed, total, lessonsRead, examPassed, p
         </div>
       </div>
       <div className="home-progress-detail">
-        <p>{completed} / {total} thèmes réussis avec au moins 80 % au meilleur essai.</p>
-        <p>{lessonsRead} / {total} leçons parcourues · Examen blanc {examPassed ? "réussi" : "à travailler"}</p>
+        <p>Thèmes réussis : {completed} sur {total}. Pour réussir un thème, il faut au moins 8 bonnes réponses sur 10.</p>
+        <p>Leçons lues : {lessonsRead} sur {total} · Examen blanc : {examPassed ? "réussi !" : "pas encore réussi"}</p>
         <button type="button" data-act="obj">Mes repères au club avec mon moniteur</button>
       </div>
       <button type="button" className="home-go home-primary" data-act={primary.action}
