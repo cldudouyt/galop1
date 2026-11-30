@@ -123,7 +123,8 @@ button:focus-visible { outline: 4px solid var(--accent); outline-offset: 3px; }
 .chip.on { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
 .chip.placed { opacity: .35; pointer-events: none; }
 .chip.wrong { animation: shake .4s; border-color: var(--bad); }
-@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+/* Erreur : petit balancement qui s'amortit, jamais de secousse brutale (CLAUDE.md §6) */
+@keyframes shake { 20% { transform: translateX(-4px); } 45% { transform: translateX(3px); } 70% { transform: translateX(-1.5px); } 100% { transform: none; } }
 .chip.tool { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 140px; border-radius: 18px; padding: 10px; font-size: 16px; line-height: 1.2; text-align: center; }
 .tool-art { display: block; width: 100%; height: auto; background: var(--plate); border-radius: 14px; }
 .chip.tool .tool-art { width: 110px; }
@@ -246,7 +247,13 @@ button:focus-visible { outline: 4px solid var(--accent); outline-offset: 3px; }
 .streak { align-self: flex-start; background: linear-gradient(90deg, #ff9a3c, #ff5f6d); color: #fff; font-family: var(--f-display); font-weight: 800; border-radius: 999px; padding: 2px 12px; animation: pop .6s ease; }
 .choice.good { animation: goodPop .45s ease; }
 @keyframes goodPop { 40% { transform: scale(1.05); } }
-.choice.bad { animation: shake .4s; }
+.choice.bad { animation: shake .35s ease-out; }
+/* Bonne / mauvaise réponse : une coche ou une croix en plus de la couleur */
+.choice.good::after, .choice.bad::after { content: "✓" / ""; margin-left: auto; flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--good); color: #fff; font-size: 18px; font-weight: 800; line-height: 1; animation: markIn .3s cubic-bezier(.3, 1.5, .5, 1) both; }
+.choice.bad::after { content: "✗" / ""; background: var(--bad); }
+.choice.vf.good::after, .choice.vf.bad::after { margin-left: 8px; }
+.choice.vf { justify-content: center; }
+@keyframes markIn { from { transform: scale(0); opacity: 0; } }
 .box.hit { animation: goodPop .4s ease; }
 .stars { display: flex; gap: 8px; justify-content: center; }
 .star { font-size: 54px; line-height: 1; color: var(--line); }
@@ -608,7 +615,7 @@ h1.theme-name{margin:0;line-height:1.3}
 .px-grid .chip.tool.px-done{border-color:var(--good);background:var(--good-bg);opacity:1;color:var(--ink)}
 .px-grid .chip.tool>.px-num{position:absolute;top:6px;left:6px;width:28px;height:28px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;font-weight:800}
 .px-shake{animation:px-shake .4s}
-@keyframes px-shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes px-shake{20%{transform:translateX(-4px)}45%{transform:translateX(3px)}70%{transform:translateX(-1.5px)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.px-shake{animation:none}}
 .px-fb{padding:14px 16px;border-radius:16px;margin-top:14px;font-size:1.05rem}
 .px-fb p{margin:6px 0 0}
