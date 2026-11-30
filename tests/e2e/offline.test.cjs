@@ -11,9 +11,11 @@ test("après une première visite, le site s'ouvre hors ligne avec le profil int
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForSelector("nav >> text=Parcours", { timeout: 10000 });
   assert.match(await page.textContent("body"), /Léa/, "profil absent hors ligne");
+  assert.equal(await page.isVisible("#offline-banner"), true, "le bandeau hors connexion ne s'affiche pas");
   // une leçon et le jeu de pansage restent jouables hors ligne
   await page.click("[data-act=lesson] >> nth=0"); await page.waitForSelector(".stage h2");
   await page.click("[data-act=home] >> nth=0"); await page.click("[data-act=groom-mission]"); await page.waitForSelector(".mission-tools .tool");
-  await ctx.setOffline(false);
+  await ctx.setOffline(false); await page.waitForTimeout(300);
+  assert.equal(await page.isVisible("#offline-banner"), false, "le bandeau reste affiché une fois la connexion revenue");
   assert.deepEqual(page.errors, []); await ctx.close();
 });
