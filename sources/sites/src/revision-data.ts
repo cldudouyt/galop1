@@ -39,7 +39,7 @@ export const revisionSheets = [
     "S'il s'agite ou manque de place, je fais une pause et j'appelle le moniteur."]],
   ["acheval", "À cheval", [
     "Je monte à gauche, avec un montoir. Je vérifie la sangle.",
-    "Assise au fond de la selle, dos droit, talons bas, je regarde devant.",
+    "Au fond de la selle, dos droit, talons bas, je regarde devant.",
     "Avancer : les jambes. S'arrêter : je me grandis, doigts fermés. Tourner : je regarde et j'écarte la main.",
     "Aides naturelles : jambes, mains, assiette, voix. Artificielles : cravache, éperons.",
     "Allures : pas (4 temps), trot (2 temps, trot enlevé), galop (3 temps).",

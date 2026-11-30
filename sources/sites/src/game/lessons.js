@@ -30,7 +30,7 @@ const VIE = [
   ["Comment s'appelle le bébé du cheval ?", ["Le poulain", "Le chiot", "Le veau"], "Le bébé, c'est le poulain. Si c'est une fille, on dit pouliche."],
   ["Comment s'appelle le papa du poulain ?", ["L'étalon", "Le poulain", "Le taureau"], "Le papa, c'est l'étalon."],
   ["Que veut dire FFE ?", ["Fédération Française d'Équitation", "France Fête l'Écurie", "Famille des Fans d'Équitation"], "La FFE organise l'équitation en France, et les galops."],
-  ["À quoi sert ta licence ?", ["À être assurée et à passer tes galops", "À rien du tout", "À avoir un poney à toi"], "La licence t'assure quand tu montes, et elle permet d'enregistrer tes galops."],
+  ["À quoi sert ta licence ?", ["À t'assurer en cas d'accident et à passer tes galops", "À rien du tout", "À avoir un poney à toi"], "La licence t'assure quand tu montes, et elle permet d'enregistrer tes galops."],
   ["Où peut vivre le cheval au club ?", ["Dans un box ou au pré", "Dans une niche", "Dans un nid"], "Le box est sa chambre à l'écurie. Le pré, c'est le champ d'herbe."],
   ["Le cheval aime vivre…", ["Avec d'autres chevaux", "Tout seul, toujours", "Avec des poissons"], "Le cheval vit en troupeau. Il aime avoir des copains."],
   ["Quand il a peur, le cheval…", ["S'enfuit en courant", "Attaque toujours", "S'endort"], "Dans la nature, le cheval est une proie. Quand il a peur, son réflexe est de fuir."]
@@ -38,7 +38,7 @@ const VIE = [
 const ACHEVAL = [
   ["De quel côté monte-t-on à cheval ?", ["Par la gauche", "Par la droite", "Par derrière"], "On monte et on descend toujours par le côté gauche."],
   ["Avant de monter, je vérifie…", ["Que la sangle est bien serrée", "La couleur du tapis", "Que la queue est peignée"], "Si la sangle est trop lâche, la selle peut tourner."],
-  ["Comment je me tiens à cheval ?", ["Assise au fond de la selle, le dos droit, je regarde devant", "Penchée en avant, je regarde mes mains", "Debout dans les étriers"], "Bien assise et droite, tu es en équilibre et ton poney te comprend."],
+  ["Comment je me tiens à cheval ?", ["Au fond de la selle, le dos droit, je regarde devant", "Le buste penché en avant, je regarde mes mains", "Debout dans les étriers"], "Au fond de la selle et le dos droit, tu es en équilibre et ton poney te comprend."],
   ["Où sont mes talons ?", ["Vers le bas", "Vers le haut", "Hors des étriers"], "Talons bas : le pied tient bien dans l'étrier."],
   ["Pour faire avancer mon poney, j'utilise surtout…", ["Mes jambes", "Mes rênes", "Ma voix seulement"], "On serre les jambes pour avancer. La voix peut aider aussi."],
   ["Pour m'arrêter…", ["Je me grandis et je ferme mes doigts sur les rênes", "Je lâche les rênes", "Je crie très fort"], "On se grandit sur la selle et on garde les doigts fermés sur les rênes, sans tirer brusquement."],
@@ -130,7 +130,7 @@ const diagramQ = (kind, key) => {
 const AIDES = [
   ["Quelles sont les aides naturelles ?", ["Les jambes, les mains, l'assiette et la voix", "La cravache et les éperons", "La selle et le filet"], "Les aides naturelles viennent de ton corps : jambes, mains, assiette (le poids de ton corps) et voix."],
   ["La cravache est une aide…", ["Artificielle", "Naturelle", "Interdite"], "La cravache est un objet : c'est une aide artificielle. Elle complète l'action des jambes."],
-  ["L'assiette, à cheval, c'est…", ["Ta façon d'être assise et le poids de ton corps", "Une assiette pour manger", "Le tapis de selle"], "L'assiette, c'est la façon dont tu es assise. Le cheval sent le poids de ton corps."],
+  ["L'assiette, à cheval, c'est…", ["Ta façon de t'asseoir et le poids de ton corps", "Une assiette pour manger", "Le tapis de selle"], "L'assiette, c'est ta façon de t'asseoir. Le cheval sent le poids de ton corps."],
   ["Les éperons sont…", ["Des aides artificielles qui se mettent aux talons", "Des aides naturelles", "Des brosses de pansage"], "Les éperons sont des aides artificielles. Ils se fixent aux talons des bottes."],
   ["La voix est une aide…", ["Naturelle", "Artificielle", "Inutile"], "La voix vient de toi : c'est une aide naturelle. Elle rassure et encourage le cheval."]
 ];
@@ -317,13 +317,13 @@ const LESSONS = {
     { title: "Avant de monter", visual: () => V(horse({ colors: ROBES.bai.colors, tack: ["tapis", "selle", "filet"] })),
       text: "<ul><li>Je vérifie que la <b>sangle</b> est bien serrée.</li><li>Je descends les <b>étriers</b> et je règle leur longueur.</li><li>Je mets mon <b>casque</b>.</li></ul>" },
     { title: "Monter à cheval", text: "<ul><li>Je place mon cheval le long du <b>montoir</b> (un petit escalier) et je monte dessus, côté <b>gauche</b>.</li><li>Je prends les rênes dans la main gauche.</li><li>Je mets le <b>pied gauche</b> dans l'étrier et je m'élève.</li><li>Je passe la <b>jambe droite</b> par-dessus la croupe, sans la toucher.</li><li>Je m'assois <b>tout doucement</b> et je mets mon pied droit dans l'étrier.</li></ul>" },
-    { title: "Bien assise", text: "<ul><li>Assise <b>au fond de la selle</b>.</li><li>Le <b>dos droit</b>, je regarde <b>devant moi</b>.</li><li>Les <b>talons bas</b>.</li><li>Les mains basses, l'une à côté de l'autre.</li></ul>",
+    { title: "Bien en selle", text: "<ul><li>Bien <b>au fond de la selle</b>.</li><li>Le <b>dos droit</b>, je regarde <b>devant moi</b>.</li><li>Les <b>talons bas</b>.</li><li>Les mains basses, l'une à côté de l'autre.</li></ul>",
       tip: "Regarde dans la direction où tu veux aller. Ça t’aide à garder ton équilibre." },
     { title: "Avancer, s'arrêter, tourner", text: "<ul><li><b>Avancer</b> : je serre mes jambes.</li><li><b>S'arrêter</b> : je me grandis et je ferme mes doigts sur les rênes.</li><li><b>Tourner</b> : je regarde où je veux aller et j'écarte la main de ce côté.</li></ul>" },
     { title: "Les 3 allures", visual: () => gaitPlayer("pas"), extra: () => '<div><button class="btn" data-act="ride3d">Voir les allures en 3D</button></div>', speak: "Les 3 allures. Touche Pas, Trot ou Galop pour voir le cheval bouger et entendre ses sabots.", text: "<ul><li>Le <b>pas</b> : l'allure la plus lente. On entend 4 temps.</li><li>Le <b>trot</b> : ça secoue un peu ! On entend 2 temps.</li><li>Le <b>galop</b> : le plus rapide. On entend 3 temps.</li></ul>" },
     { title: "Descendre", text: "<ul><li>Je m'arrête et je prends les rênes dans la main gauche.</li><li>Je sors <b>mes deux pieds</b> des étriers.</li><li>Je passe la <b>jambe droite</b> par-dessus la croupe.</li><li>Je me laisse glisser à gauche et je <b>plie les genoux</b> en arrivant au sol.</li></ul>" },
     { title: "Rênes et étriers", text: "<ul><li>Je <b>prends</b> mes rênes et je les <b>ajuste</b> : une dans chaque main, les pouces en haut.</li><li>Je sais les <b>allonger</b> (je laisse glisser entre mes doigts), les <b>lâcher</b> et les <b>reprendre</b>.</li><li>Au pas, je sais <b>chausser</b> et <b>déchausser</b> mes étriers.</li><li>En selle, je sais <b>ressangler</b>, avec de l'aide si besoin.</li></ul>" },
-    { title: "Les aides", text: "<p>Les <b>aides</b>, ce sont les moyens de parler à ton cheval.</p><ul><li><b>Aides naturelles</b>, elles viennent de ton corps : les <b>jambes</b>, les <b>mains</b> (par les rênes), l'<b>assiette</b> (ta façon d'être assise, le poids de ton corps) et la <b>voix</b>.</li><li><b>Aides artificielles</b>, ce sont des objets : la <b>cravache</b> et les <b>éperons</b>.</li></ul>" },
+    { title: "Les aides", text: "<p>Les <b>aides</b>, ce sont les moyens de parler à ton cheval.</p><ul><li><b>Aides naturelles</b>, elles viennent de ton corps : les <b>jambes</b>, les <b>mains</b> (par les rênes), l'<b>assiette</b> (ta façon de t'asseoir, le poids de ton corps) et la <b>voix</b>.</li><li><b>Aides artificielles</b>, ce sont des objets : la <b>cravache</b> et les <b>éperons</b>.</li></ul>" },
     { title: "Trot enlevé, équilibre et galop", visual: () => V(scene("trot")), onShow: () => startHooves("trot"),
       text: "<ul><li><b>Trot enlevé</b> : je me lève et je m'assois en rythme, un temps debout, un temps assis.</li><li><b>En équilibre sur mes étriers</b> : quelques foulées au pas et au trot, debout dans mes étriers, les talons bas, sans tirer sur les rênes.</li><li>Je fais des <b>transitions</b> : arrêt, pas, trot, et retour.</li><li>Je sais <b>galoper quelques foulées</b>.</li></ul>" },
     { title: "Le parcours type Galop 1", text: "<p>Ton moniteur peut te faire faire un petit <b>parcours</b> qui reprend tout : diriger au pas, des transitions, du trot enlevé sur un tracé simple, quelques foulées de galop. Il te dira exactement quoi faire.</p>" },

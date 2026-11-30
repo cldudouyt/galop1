@@ -103,7 +103,7 @@ function earned(id) { const b = prog.best[id]; return !!b && b.s / b.t >= 0.8; }
    ========================================================= */
 const OBJ = [
   ["À cheval", [["o-montoir", "Me mettre en selle avec un montoir", "acheval"], ["o-ressangler", "Ressangler en selle (avec de l'aide si besoin)", "acheval"], ["o-descendre", "Descendre toute seule", "acheval"],
-    ["o-renes", "Prendre, ajuster, allonger, lâcher et reprendre mes rênes", "acheval"], ["o-etriers", "Chausser et déchausser mes étriers au pas", "acheval"], ["o-posture", "Être bien assise au pas", "acheval"],
+    ["o-renes", "Prendre, ajuster, allonger, lâcher et reprendre mes rênes", "acheval"], ["o-etriers", "Chausser et déchausser mes étriers au pas", "acheval"], ["o-posture", "Rester bien en selle au pas", "acheval"],
     ["o-equilibre", "Tenir en équilibre sur mes étriers quelques foulées au pas et au trot", "acheval"], ["o-galop", "Galoper quelques foulées", "acheval"], ["o-transitions", "Passer de l'arrêt au pas et au trot, et revenir", "acheval"],
     ["o-diriger", "Diriger au pas", "acheval"], ["o-enleve", "Trotter enlevé en rythme sur un tracé simple", "acheval"], ["o-parcours", "Réaliser un parcours type Galop 1", "acheval"]]],
   ["À pied", [["o-position", "Me placer à côté de mon cheval", "apied"], ["o-mener", "Le mener en main au pas, en lignes droites et en courbes, des deux côtés", "apied"],
@@ -441,7 +441,7 @@ function renderGuide() {
       <p>Souvent, il n'y a pas un grand jour d'examen : ton <b>moniteur t'observe pendant les cours</b>. Dans certains clubs, il y a une petite séance d'examen. Quand tout est bon, il valide ton galop, et il apparaît sur ta <b>licence FFE</b>.</p>
       <p>Ton moniteur regarde comment tu t'occupes de ton poney, comment tu le mènes à pied et comment tu te débrouilles en selle. Il peut aussi te poser des questions sur le cheval, le matériel et la sécurité.</p>
     </div>
-    <h3 class="section-title" style="font-size:22px">Pour être prête</h3>
+    <h3 class="section-title" style="font-size:22px">Pour bien me préparer</h3>
     <div class="lesson-text"><ul>
       <li>Fais toutes les étapes du parcours, puis l'<b>examen blanc</b> sur ce site.</li>
       <li>Coche tes <b>objectifs</b> avec ton moniteur.</li>
@@ -994,7 +994,7 @@ const DICO = [
   ["Alezan", "Robe rousse, avec la crinière et la queue de la même couleur ou plus claires."],
   ["Allures", "Les façons d'avancer du cheval : le pas, le trot et le galop."],
   ["Antérieurs", "Les deux jambes de devant du cheval."],
-  ["Assiette", "Ta façon d'être assise sur le cheval, et le poids de ton corps."],
+  ["Assiette", "Ta façon de t'asseoir sur le cheval, et le poids de ton corps."],
   ["Bai", "Robe marron avec la crinière, la queue et le bas des jambes noirs."],
   ["Bouchon", "Brosse à poils durs qu'on passe dans le sens du poil."],
   ["Box", "La « chambre » du cheval à l'écurie."],
@@ -1088,14 +1088,14 @@ const shoeSticker = c => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M
 const STICKERS = [
   ...THEMES.filter(t => !t.exam).map(t => ({ id: "r-" + t.id, name: "Rosette : " + t.name, how: "Gagne la rosette de l'étape « " + t.name + " »", icon: () => MAP_ICON[t.id](), ok: () => earned(t.id) })),
   { id: "exam", name: "Grande rosette", how: "Réussis l'examen blanc", icon: () => rosette(true, "map-rosette"), ok: () => earned("examen") },
-  { id: "lv1", name: "Cavalière en herbe", how: "Gagne 20 fers", icon: () => shoeSticker("#b07a3c"), ok: () => prog.fers >= 20 },
-  { id: "lv2", name: "Cavalière confirmée", how: "Gagne 60 fers", icon: () => shoeSticker("#9aa1a8"), ok: () => prog.fers >= 60 },
+  { id: "lv1", name: "En selle", how: "Gagne 20 fers", icon: () => shoeSticker("#b07a3c"), ok: () => prog.fers >= 20 },
+  { id: "lv2", name: "Au trot", how: "Gagne 60 fers", icon: () => shoeSticker("#9aa1a8"), ok: () => prog.fers >= 60 },
   { id: "lv3", name: "Championne du club", how: "Gagne 120 fers", icon: () => shoeSticker("#f0b429"), ok: () => prog.fers >= 120 },
   { id: "lu", name: "Grande lectrice", how: "Lis toutes les leçons", icon: () => art("selle"), ok: () => Object.keys(LESSONS).every(k => prog.lu[k]) },
   { id: "pony", name: "Mon poney", how: "Choisis la robe et le nom de ton poney", icon: () => miniPony(), ok: () => prog.flags && prog.flags.pony },
   { id: "ride", name: "Balade en 3D", how: "Fais une balade en 3D", icon: () => art("etriers"), ok: () => prog.flags && prog.flags.ride },
   { id: "dico", name: "Petite curieuse", how: "Ouvre ton petit dico", icon: () => art("peigne"), ok: () => prog.flags && prog.flags.dico },
-  { id: "obj", name: "Presque prête", how: "Coche la moitié de tes objectifs", icon: () => art("curepied"), ok: () => OBJ.reduce((n, [, l]) => n + l.filter(([k]) => prog.obj[k]).length, 0) >= 19 }
+  { id: "obj", name: "Sur la bonne voie", how: "Coche la moitié de tes objectifs", icon: () => art("curepied"), ok: () => OBJ.reduce((n, [, l]) => n + l.filter(([k]) => prog.obj[k]).length, 0) >= 19 }
 ];
 function checkStickers() {
   prog.stickers = prog.stickers || [];
@@ -1265,7 +1265,7 @@ const SECU_PLUS = [
 const ACHEVAL_PLUS2 = [
   ["Pour passer du pas au trot, je…", ["Serre mes jambes plus fort", "Tire sur les rênes", "Me penche en arrière"], "Les jambes demandent d'avancer plus vite."],
   ["Je tiens mes rênes…", ["Une dans chaque main, les pouces en haut", "Dans une seule main", "Enroulées autour des poignets"], "Les pouces en haut, les mains basses et près l'une de l'autre."],
-  ["Au trot enlevé, je me lève…", ["Un temps sur deux", "Tout le temps", "Jamais"], "Debout, assise, debout, assise… en rythme avec le trot."],
+  ["Au trot enlevé, je me lève…", ["Un temps sur deux", "Tout le temps", "Jamais"], "Je me lève, je m'assois, je me lève… en rythme avec le trot."],
   ["Pour m'équilibrer sur mes étriers, je…", ["Me lève un peu de la selle, talons bas", "M'assois au fond de la selle", "Lâche mes étriers"], "C'est la position d'équilibre : tu te tiens avec tes jambes, pas avec les rênes."]
 ];
 const partNameQ = id => {
@@ -1446,7 +1446,7 @@ function lessonCheck(btn) {
 /* ---------- Mon poney et niveaux ---------- */
 const myColors = () => (ALL_ROBES[prog.pony.robe] || ROBES.alezan).colors;
 const myName = () => prog.pony.name || "Noisette";
-const LEVELS = [{ at: 0, name: "Petite cavalière" }, { at: 20, name: "Cavalière en herbe" }, { at: 60, name: "Cavalière confirmée" }, { at: 120, name: "Championne du club" }];
+const LEVELS = [{ at: 0, name: "Premiers pas" }, { at: 20, name: "En selle" }, { at: 60, name: "Au trot" }, { at: 120, name: "Au galop !" }];
 function level() {
   let i = 0; LEVELS.forEach((l, k) => { if (prog.fers >= l.at) i = k; });
   const cur = LEVELS[i], next = LEVELS[i + 1];

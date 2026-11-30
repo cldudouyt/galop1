@@ -196,7 +196,7 @@ function pxEnd() {
     prog.pxBest = best;
     prog.fers += s;
     saveProg();
-    const msg = s === n ? "Parfait ! Tu as tout bon, comme une vraie cavalière de Galop 1." : s >= n - 1 ? "Bien joué ! Encore un petit effort sur l'épreuve ratée." : s >= 4 ? "Presque ! Revois les épreuves ratées, puis réessaie." : "Continue à t'entraîner : revois les leçons, puis réessaie.";
+    const msg = s === n ? "Parfait ! Tu as tout bon : le Galop 1 n’a plus de secret pour toi." : s >= n - 1 ? "Bien joué ! Encore un petit effort sur l'épreuve ratée." : s >= 4 ? "Presque ! Revois les épreuves ratées, puis réessaie." : "Continue à t'entraîner : revois les leçons, puis réessaie.";
     shell("Examen pratique", `<h2 class="prompt">${s} épreuve${s > 1 ? "s" : ""} réussie${s > 1 ? "s" : ""} sur ${n}</h2>
     <div class="visual">${scene(s >= n - 1 ? "galop" : "trot", myColors())}</div>
     <p class="px-msg"><b>${esc(msg)}</b> Tu gagnes ${s} fer${s > 1 ? "s" : ""}.${rec ? " Nouveau record !" : ` Ton record : ${best} / ${n}.`}</p>
