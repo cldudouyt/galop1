@@ -59,3 +59,17 @@ export function animateHorseshoe(element: HTMLElement, x: number, y: number) {
   }, { duration: .64, ease: "easeInOut" });
   void flight.then(() => element.remove());
 }
+
+// Changement d'onglet : les blocs apparaissent en fondu léger, l'un après l'autre (220 ms, décalage 35 ms)
+export function animateHub(root: HTMLElement) {
+  if (reducedMotion()) return;
+  const blocks = Array.from(root.querySelectorAll<HTMLElement>(":scope > .hub-title ~ *"))
+    .filter(el => !el.querySelector("nav") && el.id !== "galop-tabs" && el.tagName !== "NAV").slice(0, 8);
+  blocks.forEach((el, i) => animate(el, { opacity: [0, 1], transform: ["translateY(8px)", "none"] }, { ...transition, duration: 0.22, delay: i * 0.035 }));
+}
+
+// Le compteur de fers rebondit quand un fer y arrive
+export function bumpCounter(element: HTMLElement) {
+  if (reducedMotion()) return;
+  animate(element, { transform: ["none", "scale(1.18)", "none"] }, { duration: 0.32, ease: "easeOut" });
+}

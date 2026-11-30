@@ -1,5 +1,5 @@
 import { jjDays, jjLabel, jjOpen, jjTick, pxStart, pxPick, pxNext } from "./club-exam.js";
-import { animateFeedback, animateHorseshoe, animateScreen, reducedMotion } from "../animations";
+import { animateFeedback, animateHorseshoe, animateHub, animateScreen, bumpCounter, reducedMotion } from "../animations";
 import { mountClubNavigation, mountHome, mountRevisionSheets, unmountScreen } from "../ui";
 import { gaitQ, gaitQuestionVisual, pauseGait, scene, seekFootfall, showFootfall, startHooves, stopHooves, updateGaitPlayer } from "./gaits.js";
 import { LEGACY_KEY, activePlayer, backupControls, choosePlayer, exportProfiles, importProfiles, openPlayer, prog, readStorage, refreshPlayers, saveProg, sessionPlayer } from "./progress.js";
@@ -86,6 +86,7 @@ function flyFer(from) {
   el.style.left = sx + "px"; el.style.top = sy + "px";
   el.setAttribute("aria-hidden", "true");
   animateHorseshoe(el, ex - sx, ey - sy);
+  setTimeout(() => { const counter = $("#fers"); if (counter) bumpCounter(counter); }, 640);
 }
 const mascot = ok => `<div class="mascot ${ok ? "nod" : "tilt"}">${horse({ viewBox: "30 -2 160 172", colors: myColors(), ears: ok ? "avant" : null, label: myName() })}</div>`;
 
@@ -359,6 +360,7 @@ function hubShell(title, inner, active) {
   current.speak = title;
   mountNavigation(active);
   $(".hub-title").focus({ preventScroll: true });
+  animateHub(app);
   window.scrollTo(0, 0);
 }
 
