@@ -84,8 +84,19 @@ function refreshPlayers() {
 // concurrent tabs from overwriting each other's updates. Locks only compact it.
 function recordOperation(operation) {
   operation.id = newPlayerId();
+  // Numérotation commune à tous les onglets : une opération passe toujours après celles déjà
+  // écrites, même dans la même milliseconde ou si l'horloge recule.
+  let time = Date.now();
+  try {
+    for (const existing of Object.keys(localStorage)) {
+      const [, t, seq] = existing.slice(JOURNAL_PREFIX.length - 1).split("-");
+      if (!existing.startsWith(JOURNAL_PREFIX) || !t) continue;
+      if (+t > time) time = +t;
+      if (+t === time && +seq > operationSequence) operationSequence = +seq;
+    }
+  } catch { /* stockage inaccessible : la clé locale suffit */ }
   operationSequence++;
-  const key = JOURNAL_PREFIX + Date.now().toString().padStart(16, "0") + "-"
+  const key = JOURNAL_PREFIX + time.toString().padStart(16, "0") + "-"
     + operationSequence.toString().padStart(8, "0") + "-" + operation.id;
   memoryOperations.push({ key, operation });
   try {

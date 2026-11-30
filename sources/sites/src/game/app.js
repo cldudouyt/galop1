@@ -232,6 +232,10 @@ function mountNavigation(active) {
 
 const navigationSlot = '<div id="galop-tabs"></div>';
 const ICON_FLAME = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-6 1-9.5z" fill="#ff7a2f"/><path d="M12 12c.6 1.8 2.5 2.6 2.5 4.6a2.5 2.5 0 0 1-5 0c0-1.3.8-2 1.5-2.6.1 1 .5 1.4 1 1.4 0-1.2-.4-2.2 0-3.4z" fill="#ffd34d"/></svg>`;
+// Icônes des jeux : un dessin par activité (obstacle = épreuves, flèche de reprise = erreurs, chemin = balade)
+const ICON_JUMP = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="2.4" height="15" rx="1" fill="#2f6b4f"/><rect x="18.6" y="6" width="2.4" height="15" rx="1" fill="#2f6b4f"/><rect x="2" y="12" width="20" height="2.6" rx="1.3" fill="#fff" stroke="#b8322a" stroke-width=".8"/><path d="M5.5 12h3v2.6h-3zM11 12h3v2.6h-3zM16.5 12h2v2.6h-2z" fill="#d9473d"/><path d="M1.5 21h21" stroke="#8a6a3a" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+const ICON_RETRY = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#efe4f7"/><path d="M17.6 9.2A6.2 6.2 0 1 0 18 14" fill="none" stroke="#7b3fa0" stroke-width="2.2" stroke-linecap="round"/><path d="M18.6 4.8l-.6 4.8-4.7-.9z" fill="#7b3fa0"/><path d="M10.6 10.2a1.6 1.6 0 1 1 2.2 1.5c-.6.3-.8.6-.8 1.2" fill="none" stroke="#7b3fa0" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="15.2" r=".95" fill="#7b3fa0"/></svg>`;
+const ICON_TRAIL = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="6" r="2.6" fill="#f2b33d"/><path d="M1 15.5c3-4 6-5 9-2.5 2.5-3 6.5-4.5 13 0V22H1z" fill="#7fb069"/><path d="M1 18c4-3 8-2.5 11-1 3 1.5 6.5 1 11-1.5V22H1z" fill="#4f8a3c"/><path d="M12 22c-.6-2 .4-3.4 2.6-4.4" fill="none" stroke="#e8d3a3" stroke-width="2.2" stroke-linecap="round"/><path d="M5 11.5v-3M5 8.5l-1.6 2M5 8.5l1.6 2" stroke="#2f5d2a" stroke-width="1.2" stroke-linecap="round"/></svg>`;
 const ICON_BOLT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#f2b33d" stroke="#8a5a00" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 
 function dailyTiles(status) {
@@ -360,9 +364,9 @@ function renderGames() {
     ${dailyTiles(dailyStatus())}
     <div class="hub-grid">
       ${clubTile("express", rosette(true), "Révision express", prog.attempts.express ? "Reprendre la série" : "5 questions, à ton rythme", "#b58218")}
-      ${clubTile("px-start", art("selle"), "Examen pratique", prog.pxBest ? `Record : ${prog.pxBest} / 7` : "7 épreuves comme au club", "#216347")}
-      ${clubTile("mistakes", art("etrille"), "Mes erreurs", mistakes ? `${mistakes} à revoir` : "Aucune erreur à revoir", "#9b59b6")}
-      ${clubTile("ride3d", art("selle"), "Balade en 3D", "Ton poney au pas, au trot et au galop", "#e0484a")}
+      ${clubTile("px-start", ICON_JUMP, "Examen pratique", prog.pxBest ? `Record : ${prog.pxBest} / 7` : "7 épreuves comme au club", "#216347")}
+      ${clubTile("mistakes", ICON_RETRY, "Mes erreurs", mistakes ? `${mistakes} à revoir` : "Aucune erreur à revoir", "#9b59b6")}
+      ${clubTile("ride3d", ICON_TRAIL, "Balade en 3D", "Ton poney au pas, au trot et au galop", "#e0484a")}
     </div>
     ${groomMissionCard()}
     <h2 class="section-title">S’entraîner par thème</h2>
