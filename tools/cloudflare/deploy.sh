@@ -49,7 +49,7 @@ print(j or sys.argv[2])" "$WORK" "$JWT")
 python3 -I - "$WORK" "$DONE" <<'EOF'
 import json, sys
 W, jwt = sys.argv[1], sys.argv[2]
-headers = "/\n  Cache-Control: no-cache, no-store, must-revalidate\n/index.html\n  Cache-Control: no-cache, no-store, must-revalidate\n/sw.js\n  Cache-Control: no-cache, no-store, must-revalidate\n/offline-assets.js\n  Cache-Control: no-cache, no-store, must-revalidate\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n"
+headers = open("dist/_headers", encoding="utf-8").read()   # règles de cache produites par build.py
 json.dump({"compatibility_date": "2026-11-27", "assets": {"jwt": jwt, "config": {"not_found_handling": "single-page-application", "_headers": headers}}, "observability": {"enabled": True}}, open(f"{W}/meta.json", "w"))
 EOF
 curl -sf -X PUT "$API/workers/scripts/$WORKER" "${AUTH[@]}" -F "metadata=<$WORK/meta.json;type=application/json" | python3 -I -c "import json,sys;d=json.load(sys.stdin);print('Déployé :', d['success'], d.get('errors'))"
