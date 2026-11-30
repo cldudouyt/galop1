@@ -15,6 +15,11 @@ const paths = (await readdir("dist", { recursive: true, withFileTypes: true }))
   .filter(path => !path.endsWith(".woff"))   // anciens formats de police : jamais utilisés par les navigateurs actuels (woff2)
   .sort();
 
+// Balade 3D (~1,35 Mo) : téléchargée seulement quand la balade est ouverte, puis gardée pour le hors ligne
+const LAZY = /^\/assets\/(three-r160|poney|gltf-loader|bgu|ride-scene|horse-(look|rig)|tack3d|room-env)[-.]/;
+const lazyPaths = paths.filter(path => LAZY.test(path));
+const corePaths = paths.filter(path => !LAZY.test(path));
+
 const versionHash = createHash("sha256");
 for (const path of ["/sw.js", ...paths]) {
   versionHash.update(path);
@@ -22,4 +27,5 @@ for (const path of ["/sw.js", ...paths]) {
 }
 const version = versionHash.digest("hex").slice(0, 16);
 await writeFile("dist/offline-assets.js", `self.GALOP_CACHE = ${JSON.stringify("galop-1-" + version)};
-self.GALOP_ASSETS = ${JSON.stringify(paths)};\n`);
+self.GALOP_ASSETS = ${JSON.stringify(corePaths)};
+self.GALOP_LAZY = ${JSON.stringify(lazyPaths)};\n`);

@@ -31,3 +31,21 @@ test("aucune requête vers un service tiers (polices et ressources hébergées p
   assert.deepEqual([...new Set(external)], [], "requêtes externes : " + [...new Set(external)].join(", "));
   await ctx.close();
 });
+
+test("balade 3D : téléchargée seulement à l'ouverture, puis disponible hors ligne", async ({ browser, assert }) => {
+  const { ctx, page } = await freshPage(browser, { reducedMotion: "reduce" });
+  await page.goto(BASE_URL); await createPlayer(page, "Léa");
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 15000 });
+  await page.waitForTimeout(1500);
+  const before = await page.evaluate(async () => (await Promise.all((await caches.keys()).map(async k => (await (await caches.open(k)).keys()).map(r => new URL(r.url).pathname)))).flat());
+  assert.ok(!before.some(p => /poney|three-r160/.test(p)), "la 3D est précachée dès la première visite : " + before.filter(p => /poney|three/.test(p)));
+  const opened = async () => { await page.click("nav >> text=Jeux"); await page.click("[data-act=ride3d]");
+    await page.waitForFunction(() => !/Chargement/.test(document.querySelector(".ride-message")?.textContent || "Chargement"), null, { timeout: 30000 });
+    await page.waitForTimeout(800); return page.evaluate(() => document.querySelector(".cam-ctl")?.hidden === false); };
+  assert.ok(await opened(), "la balade ne s'affiche pas en ligne");
+  await page.waitForTimeout(2000);   // laisse le modèle du poney se télécharger
+  await ctx.setOffline(true);
+  await page.reload({ waitUntil: "domcontentloaded" }); await page.waitForSelector("nav >> text=Parcours", { timeout: 10000 });
+  assert.ok(await opened(), "la balade ne s'affiche pas hors ligne après une première ouverture");
+  assert.deepEqual(page.errors, []); await ctx.close();
+});
