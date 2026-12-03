@@ -4,7 +4,7 @@ import { mountClubNavigation, mountHome, mountRevisionSheets, unmountScreen } fr
 import { gaitQ, gaitQuestionVisual, pauseGait, scene, seekFootfall, showFootfall, startHooves, stopHooves, updateGaitPlayer } from "./gaits.js";
 import { LEGACY_KEY, activePlayer, backupControls, choosePlayer, exportProfiles, importProfiles, openPlayer, prog, readStorage, refreshPlayers, saveProg, sessionPlayer } from "./progress.js";
 import { $, ALL_ROBES, ART, BASIC_ROBES, BOXES, MATERIEL, PARTS, ROBES, TOOL, TRUNK, UID, art, cap, esc, horse, pick, resumeDrawingIds, rnd, shuffle } from "./illustrations.js";
-import { render3D, ride3D, stopRide } from "./ride.js";
+import { chooseRideGait, render3D, ride3D, stopRide } from "./ride.js";
 import { ACHEVAL, ACHEVAL_PLUS, AIDES, CLUB, CLUB_SCENES, DIAGRAMS, LESSONS, MENER, MENER_PLUS, PANSAGE_ORDRE, PANSAGE_QCM, PIED_SCENES, POSTURES, SECURITE, SECU_CHEVAL, SELLE_SCENES, THEMES, VIE, diagramQ, qcm, robeQ, tip, toolQ, vf } from "./lessons.js";
 import { dailyAnswer, dailyNext, dailyStatus, reviewDailyQuestion, startDaily } from "./daily.js";
 import { closeGroomMission, finishGroomStep, groomMissionCard, practiceGroomMission, selectMissionTool, showGroomDemo, startGroomMission } from "./mission.js";
@@ -376,7 +376,7 @@ function renderGames() {
       ${clubTile("express", rosette(true), "Révision express", prog.attempts.express ? "Reprendre la série" : "5 questions, à ton rythme", "#b58218")}
       ${clubTile("px-start", ICON_JUMP, "Examen pratique", prog.pxBest ? `Record : ${prog.pxBest} / 7` : "7 épreuves comme au club", "#216347")}
       ${clubTile("mistakes", ICON_RETRY, "Mes erreurs", mistakes ? `${mistakes} à revoir` : "Aucune erreur à revoir", "#9b59b6")}
-      ${clubTile("ride3d", ICON_TRAIL, "Balade en 3D", "Ton poney au pas, au trot et au galop", "#e0484a")}
+      ${clubTile("ride3d", ICON_TRAIL, "Balade en 3D", "Deux parcours pour jouer avec les allures", "#e0484a")}
     </div>
     ${groomMissionCard()}
     <h2 class="section-title">S’entraîner par thème</h2>
@@ -1546,6 +1546,7 @@ document.addEventListener("click", e => {
   else if (a === "drop") sortDrop(b);
   else if (a === "ord") orderTap(b);
   else if (a === "gait") {
+    if (chooseRideGait && !chooseRideGait(b.dataset.g)) return;
     if (ride3D) ride3D.setGait(b.dataset.g);
     updateGaitPlayer(b.closest(".gait-player"), b.dataset.g);
   }

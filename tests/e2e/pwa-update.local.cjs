@@ -42,8 +42,18 @@ const indexJs = page => page.evaluate(() => [...document.scripts].map(s => s.src
     assert.deepEqual(await players(page), ["Léa"], "profil perdu pendant la mise à jour");
     step("nouvelle version servie après rechargement : " + path.basename(newJs) + " — profil Léa conservé");
     // 4. Le nouveau service worker prend la main et nettoie les anciens caches (mais pas les données)
-    await page.waitForFunction(async () => (await caches.keys()).length >= 1, null, { timeout: 15000 }); await page.waitForTimeout(2500);
-    await page.reload(); await page.waitForSelector("nav >> text=Parcours"); await page.waitForTimeout(1500);
+    // Vérifie la mise à jour immédiatement après le changement de version simulé.
+    await page.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      await registration.update();
+    });
+    await page.waitForFunction(async script => {
+      const registration = await navigator.serviceWorker.getRegistration();
+      return !registration?.installing && !registration?.waiting
+        && navigator.serviceWorker.controller?.state === "activated"
+        && Boolean(await caches.match(script));
+    }, newJs, { timeout: 15000 });
+    await page.reload(); await page.waitForSelector("nav >> text=Parcours");
     const keys = await page.evaluate(() => caches.keys());
     step("caches présents : " + keys.join(", "));
     // 5. Hors ligne sur la nouvelle version

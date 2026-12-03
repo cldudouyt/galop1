@@ -226,6 +226,23 @@ button:focus-visible { outline: 4px solid var(--accent); outline-offset: 3px; }
 .hoof-row { grid-column: 1 / -1; text-align: center; font-size: .875rem; font-weight: 700; color: var(--muted); }
 .hoof-print { display: grid; width: 24px; height: 24px; place-items: center; border: 1px solid var(--muted); border-radius: 9px 9px 5px 5px; font-size: .9rem; }
 .hoof-print.hoof-down { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.ride-course {
+  display: grid;
+  gap: 10px;
+  padding: clamp(12px, 3vw, 20px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface-2);
+}
+.ride-course h3 { font-family: var(--f-display); font-size: 1.4rem; }
+.ride-course progress { width: 100%; height: 10px; accent-color: var(--brand); }
+.ride-course .gait-ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
+.ride-course .gait-ctl .chip { padding-inline: 5px; }
+.ride-course .gait-ctl .chip:disabled { cursor: default; }
+.ride-course-status { font-weight: 700; }
+.ride-course-status:empty { margin: 0; }
+.ride-course-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ride-course-actions .btn { font-size: 1rem; }
 .ride-message { color: var(--muted); font-size: .95rem; }
 .three-box { width: 100%; aspect-ratio: 16 / 10; }
 .three-box > svg { height: 100%; }

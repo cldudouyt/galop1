@@ -98,14 +98,16 @@ function showFootfall(player, step = 0) {
       : `Deux sabots se posent ensemble : ${feet.map(foot => HOOF_NAMES[foot]).join(" et ")}.`;
 }
 
-function gaitPlayer(g, variant = "lesson") {
+function gaitPlayer(g, variant = "lesson", wrapControls) {
   const isRide = variant === "ride";
   const colors = isRide ? myColors() : ROBES.bai.colors;
   const paused = reduced();
+  const controls = `<div class="chips gait-ctl" role="group" aria-label="Allure">${Object.entries(GAITS).map(([key, gait]) => `<button class="chip ${key === g ? "on" : ""}" data-act="gait" data-g="${key}" aria-pressed="${key === g}">${gait.name}</button>`).join("")}</div>`;
   return `<div class="gait-player" data-gait="${g}" data-speed="1" data-paused="${paused}" data-variant="${variant}">
+    ${wrapControls ? wrapControls(controls) : ""}
     <div class="visual ${paused ? "motion-paused" : ""} ${isRide ? "three-box" : ""}">${scene(g, colors, undefined, { wide: isRide })}</div>
     ${isRide ? '<p class="ride-message" role="status">Chargement de la 3D…</p>' : ""}
-    <div class="chips gait-ctl" role="group" aria-label="Allure">${Object.entries(GAITS).map(([key, gait]) => `<button class="chip ${key === g ? "on" : ""}" data-act="gait" data-g="${key}" aria-pressed="${key === g}">${gait.name}</button>`).join("")}</div>
+    ${wrapControls ? "" : controls}
     <div class="chips gait-ctl tempo-ctl" role="group" aria-label="Animation">
       <button class="chip" data-act="gaitpause" ${paused ? "disabled" : ""}>${paused ? "Animation désactivée" : "Pause"}</button>
       <button class="chip" data-act="gaitspeed" aria-pressed="false" ${paused ? "disabled" : ""}>Au ralenti</button>
