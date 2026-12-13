@@ -241,9 +241,9 @@ function tackSVG(o) {
     <circle cx="72" cy="150" r="6.5" fill="none" stroke="#3a3a3a" stroke-width="4"/><circle cx="72" cy="150" r="6.5" fill="none" stroke="#c9cdd1" stroke-width="2"/></g>`;
   if (t.includes("licol")) s += `<g class="${o.newTack === "licol" ? "tk-new" : ""}">
     <g fill="none" stroke-linecap="round">
-      <path d="M152 54 C140 76 122 106 104 140" stroke="#7d1d14" stroke-width="8"/><path d="M152 54 C140 76 122 106 104 140" stroke="#c63a2c" stroke-width="5"/>
+      <path d="M152 54 C134 78 115 108 104 140" stroke="#7d1d14" stroke-width="8"/><path d="M152 54 C134 78 115 108 104 140" stroke="#c63a2c" stroke-width="5"/>
       <path d="M62 112 C76 122 90 132 104 140" stroke="#7d1d14" stroke-width="8"/><path d="M62 112 C76 122 90 132 104 140" stroke="#c63a2c" stroke-width="5"/>
-      <path d="M150 58 C144 80 134 100 122 112" stroke="#7d1d14" stroke-width="7"/><path d="M150 58 C144 80 134 100 122 112" stroke="#c63a2c" stroke-width="4"/>
+      <path d="M151 56 C154 80 144 106 126 116" stroke="#7d1d14" stroke-width="7"/><path d="M151 56 C154 80 144 106 126 116" stroke="#c63a2c" stroke-width="4"/>
     </g>
     <circle cx="104" cy="144" r="6" fill="none" stroke="#3a3a3a" stroke-width="4"/><circle cx="104" cy="144" r="6" fill="none" stroke="#c9cdd1" stroke-width="2"/>
     ${o.longe !== false ? `<path d="M104 150 C112 196 92 232 116 270 C128 292 112 322 98 346" fill="none" stroke="#7a6640" stroke-width="7" stroke-linecap="round"/>

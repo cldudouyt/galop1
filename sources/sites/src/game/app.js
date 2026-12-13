@@ -1,3 +1,10 @@
+import { examReport, remember, forget } from "./review-model.js";
+import { trailSize } from "./trail-model.js";
+import { OBJ } from "./objectives.js";
+import { club } from "./club-content.js";
+import { huntAction, nextHunt, starIcon, starStrip, startHunt, totalStars } from "./hunt.js";
+import { starCount } from "./hunt-model.js";
+import { welcome, logotype, introSpeech } from "./welcome.js";
 import { jjDays, jjLabel, jjOpen, jjTick, pxStart, pxPick, pxNext } from "./club-exam.js";
 import { animateFeedback, animateHorseshoe, animateHub, animateScreen, bumpCounter, reducedMotion } from "../animations";
 import { mountClubNavigation, mountHome, mountRevisionSheets, unmountScreen } from "../ui";
@@ -5,7 +12,7 @@ import { gaitQ, gaitQuestionVisual, pauseGait, scene, seekFootfall, showFootfall
 import { LEGACY_KEY, activePlayer, backupControls, choosePlayer, exportProfiles, importProfiles, openPlayer, prog, readStorage, refreshPlayers, saveProg, sessionPlayer } from "./progress.js";
 import { $, ALL_ROBES, ART, BASIC_ROBES, BOXES, MATERIEL, PARTS, ROBES, TOOL, TRUNK, UID, art, cap, esc, horse, pick, resumeDrawingIds, rnd, shuffle } from "./illustrations.js";
 import { chooseRideGait, render3D, ride3D, stopRide } from "./ride.js";
-import { ACHEVAL, ACHEVAL_PLUS, AIDES, CLUB, CLUB_SCENES, DIAGRAMS, LESSONS, MENER, MENER_PLUS, PANSAGE_ORDRE, PANSAGE_QCM, PIED_SCENES, POSTURES, SECURITE, SECU_CHEVAL, SELLE_SCENES, THEMES, VIE, diagramQ, qcm, robeQ, tip, toolQ, vf } from "./lessons.js";
+import { questionInfo, ACHEVAL, ACHEVAL_PLUS, AIDES, CLUB, CLUB_SCENES, DIAGRAMS, LESSONS, MENER, MENER_PLUS, PANSAGE_ORDRE, PANSAGE_QCM, PIED_SCENES, POSTURES, SECURITE, SECU_CHEVAL, SELLE_SCENES, THEMES, VIE, diagramQ, qcm, robeQ, tip, toolQ, vf } from "./lessons.js";
 import { dailyAnswer, dailyNext, dailyStatus, reviewDailyQuestion, startDaily } from "./daily.js";
 import { closeGroomMission, finishGroomStep, groomMissionCard, practiceGroomMission, selectMissionTool, showGroomDemo, startGroomMission } from "./mission.js";
 import { answerEntry, answerGroup, renderSavedAnswers } from "./answers.js";
@@ -21,7 +28,7 @@ const reduced = reducedMotion;
 const canSpeak = "speechSynthesis" in window;
 function speak(text) { if (!canSpeak) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "fr-FR"; u.rate = .92; speechSynthesis.speak(u); } catch (e) {} }
 function hush() { if (canSpeak) try { speechSynthesis.cancel(); } catch (e) {} stopHooves(); }
-const plain = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\s+/g, " ").trim(); };
+const plain = html => { const d = document.createElement("div"); d.innerHTML = html.replace(/<\/(li|p)>/g, " "); return d.textContent.replace(/\s+/g, " ").trim(); };
 
 let AC = null;
 function audio() {
@@ -100,28 +107,6 @@ function rosette(on, cls = "rosette") {
 function earned(id) { const b = prog.best[id]; return !!b && b.s / b.t >= 0.8; }
 
 /* =========================================================
-   Objectifs du Galop 1
-   ========================================================= */
-const OBJ = [
-  ["À cheval", [["o-montoir", "Me mettre en selle avec un montoir", "acheval"], ["o-ressangler", "Ressangler en selle (avec de l'aide si besoin)", "acheval"], ["o-descendre", "Descendre toute seule", "acheval"],
-    ["o-renes", "Prendre, ajuster, allonger, lâcher et reprendre mes rênes", "acheval"], ["o-etriers", "Chausser et déchausser mes étriers au pas", "acheval"], ["o-posture", "Rester bien en selle au pas", "acheval"],
-    ["o-equilibre", "Tenir en équilibre sur mes étriers quelques foulées au pas et au trot", "acheval"], ["o-galop", "Galoper quelques foulées", "acheval"], ["o-transitions", "Passer de l'arrêt au pas et au trot, et revenir", "acheval"],
-    ["o-diriger", "Diriger au pas", "acheval"], ["o-enleve", "Trotter enlevé en rythme sur un tracé simple", "acheval"], ["o-parcours", "Réaliser un parcours type Galop 1", "acheval"]]],
-  ["À pied", [["o-position", "Me placer à côté de mon cheval", "apied"], ["o-mener", "Le mener en main au pas, en lignes droites et en courbes, des deux côtés", "apied"],
-    ["o-arret", "M'arrêter avec lui", "apied"], ["o-eloigner", "L'éloigner de moi", "apied"]]],
-  ["M'occuper du cheval", [["o-observer", "Observer mon cheval et son comportement", "securite"], ["o-attention", "Capter son attention au box et à l'attache", "securite"],
-    ["o-aborder", "L'aborder et changer de côté en sécurité, le caresser", "securite"], ["o-licol", "Mettre un licol", "materiel"], ["o-noeud", "Faire un nœud d'attache", "securite"],
-    ["o-brosser", "Passer l'étrille et une brosse sur tout son corps", "pansage"], ["o-terrain", "L'amener en filet en main sur le terrain", "apied"],
-    ["o-soins", "M'occuper de lui avant et après la séance", "pansage"],
-    ["o-desseller", "Desseller, enlever le filet, laver le mors et tout ranger dans la sellerie", "acheval"]]],
-  ["Connaître le cheval", [["o-respect", "Respecter le cheval", "securite"], ["o-comportement", "Expliquer comment se comporte le cheval", "vie"], ["o-postures", "Reconnaître ce que ses expressions et postures veulent dire", "securite"],
-    ["o-licolparts", "Nommer les parties du licol", "materiel"], ["o-allures", "Reconnaître et nommer le pas, le trot et le galop", "acheval"], ["o-robes", "Reconnaître les 3 robes : noir, alezan et bai", "robes"],
-    ["o-parties", "Nommer et montrer les principales parties du cheval", "corps"], ["o-aides", "Expliquer les aides naturelles et artificielles", "acheval"]]],
-  ["Ce que je sais aussi", [["o-secucheval", "Les règles de sécurité à cheval", "securite"], ["o-secupied", "Les règles de sécurité à pied", "securite"], ["o-selle", "Les parties de la selle", "materiel"],
-    ["o-filet", "Les parties du filet", "materiel"], ["o-espaces", "Les espaces de mon club", "vie"], ["o-ffe", "Ce que sont mon club, ma licence et la FFE", "vie"], ["o-vocab", "Expliquer les mots que j’apprends au club", "vie"]]]
-];
-
-/* =========================================================
    Écrans
    ========================================================= */
 let S = null, L = null;
@@ -140,34 +125,14 @@ function renderPlayers() {
   hush();
   stopRide();
   S = L = BZ = null;
-  current.speak = "";
   document.querySelectorAll(".toast, .flyfer, .confetti").forEach(effect => effect.remove());
   const { players, legacyClaimed } = refreshPlayers();
   const previous = !legacyClaimed && readStorage(LEGACY_KEY);
   unmountScreen();
   $("#app").classList.remove("has-tabs");
-  $("#app").innerHTML = `
-    <div class="top"><span class="logo">Mon Galop 1</span>
-      ${activePlayer ? '<button class="btn" data-act="home">Retour au parcours</button>' : ""}
-    </div>
-    <section class="player-hub" aria-labelledby="player-title">
-      <div class="player-panel">
-        <h1 id="player-title" tabindex="-1">Qui joue ?</h1>
-        ${players.length ? `<p>Choisis ou écris ton prénom pour retrouver ta partie.</p>
-          <ul class="player-list">${players.map(player => `<li><button class="btn player-card" data-act="select-player" data-id="${esc(player.id)}">
-            <b>${esc(player.name)}</b><span>${Number.isSafeInteger(player.progress.fers) ? player.progress.fers : "—"} fer${player.progress.fers === 1 ? "" : "s"} à cheval</span>
-          </button></li>`).join("")}</ul>` : ""}
-        <form id="new-player" class="new-player">
-          <label for="player-name">Quel est ton prénom ?</label>
-          <input id="player-name" name="firstName" type="text" maxlength="30" placeholder="Ton prénom" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" aria-describedby="player-error" required>
-          ${previous ? '<label class="restore-progress"><input type="checkbox" name="restore"> Récupérer mon ancienne progression</label>' : ""}
-          <p id="player-error" class="form-error" role="alert"></p>
-          <button class="btn main" type="submit">En selle !</button>
-        </form>
-        ${backupControls()}
-      </div>
-      <div class="player-art" aria-hidden="true">${scene("arret", ROBES.alezan.colors, [], { wide: true })}</div>
-    </section>`;
+  current.speak = introSpeech;
+  $("#app").innerHTML = welcome({ players, previous, back: !!activePlayer,
+    readIcon: canSpeak ? ICON_SPEAK : "", backups: backupControls() });
   $("#player-title").focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
@@ -176,6 +141,15 @@ function soundButton() {
   return `<button class="btn round" data-act="sound" aria-label="${prog.sound ? "Couper les sons" : "Remettre les sons"}" title="Sons">${ICON_NOTE(prog.sound)}</button>`;
 }
 
+function clubHeader() {
+  return `<header class="top club-top">
+    <button class="logo" data-act="home" aria-label="Mon Galop 1 · parcours">${logotype}</button>
+    <div class="top-r">${soundButton()}
+      <span class="fers" id="fers" title="Tes fers à cheval">${ICON_FER}<span id="fers-n">${prog.fers}</span></span>
+      <button class="player-link" data-act="profile" aria-label="${esc(activePlayer.name)} · Mon profil"><span class="avatar">${miniPony()}</span><span>${esc(activePlayer.name)}</span></button>
+    </div>
+  </header>`;
+}
 function header(compact = false) {
   return `<div class="top">
     <button class="logo" data-act="home" aria-label="Mon Galop 1 · parcours"><span class="avatar">${miniPony()}</span><span class="logo-title"><small>Bonjour ${esc(activePlayer.name)}</small>Mon Galop 1</span></button>
@@ -248,10 +222,10 @@ const ICON_STICKER = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h
 const ICON_BOLT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="#f2b33d" stroke="#8a5a00" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
 
 function dailyTiles(status) {
-  const detail = { new: "3 questions · jusqu’à 3 fers", resume: "Partie en cours", done: "Fait aujourd’hui" }[status];
+  const detail = { new: "3 questions", resume: "Partie en cours", done: "Fait aujourd’hui" }[status];
   return `<div class="duo-tiles">
     <button class="fun-tile daily" data-act="daily" style="--tc:#ff7a2f"><span class="fun-ico">${ICON_FLAME}</span><b>Défi du jour</b><small>${detail}</small></button>
-    <button class="fun-tile" data-act="blitz" style="--tc:#e9a100"><span class="fun-ico">${ICON_BOLT}</span><b>Défi éclair</b><small>60 s · record ${prog.blitzBest || 0}</small></button>
+    <button class="fun-tile" data-act="blitz" style="--tc:#e9a100"><span class="fun-ico">${ICON_BOLT}</span><b>Défi éclair</b><small>${prog.blitzBest ? "Record · " + prog.blitzBest : "60 secondes"}</small></button>
   </div>`;
 }
 
@@ -267,22 +241,38 @@ function objectiveCounts() {
 
 function continuation(topics, exam, daily) {
   const mission = prog.groomMission;
-  if (mission && (!mission.finished || !mission.seen)) {
-    return { action: "groom-mission", title: "Continuer ma mission", subtitle: "Pansage" };
-  }
-  if (daily === "resume") return { action: "daily", title: "Continuer mon défi", subtitle: "Défi du jour" };
   const saved = prog.activity;
   const currentTopic = THEMES.find(topic => topic.id === saved?.id);
-  const examAvailable = topics.every(topic => earned(topic.id)) && !earned(exam.id);
-  const nextLesson = topics.find(topic => !prog.lu[topic.id]);
-  const next = currentTopic || (examAvailable ? exam
-    : nextLesson || topics.reduce((weakest, topic) =>
-      scoreFraction(topic.id) < scoreFraction(weakest.id) ? topic : weakest));
-  const action = currentTopic && ["lesson", "start"].includes(saved.action) ? saved.action
-    : !next.exam && !prog.lu[next.id] ? "lesson" : "start";
-  const label = action === "lesson" ? "J’apprends" : "Je m’entraîne";
-  const subtitle = next.exam ? "Continuer · Dernière étape" : `Continuer · Étape ${topics.indexOf(next) + 1} · ${label}`;
-  return { action, title: next.name, subtitle, lesson: next.id };
+  const tasks = {
+    trail: prog.trail && {action:"trail",title:"La piste aux plots",subtitle:"À pied",lesson:"apied",
+      tip:`Étape ${prog.trail.step + 1} sur ${trailSize} avec ${myName()}`,resume:true},
+    hunt: prog.hunt && { action:"hunt", title:topics.find(t => t.id === prog.hunt.topic).name,
+      subtitle:"Chasse aux étoiles", lesson:prog.hunt.topic,
+      tip:prog.hunt.index >= 3 ? "À toi de jouer le tour bonus !" : `Défi ${prog.hunt.index+1} sur 3 · À toi de jouer !`, resume:true },
+    "groom-mission": mission && (!mission.finished || !mission.seen) && {action:"groom-mission",title:"Mission pansage",subtitle:"Ma mission",tip:mission.finished ? "Ta rosette t’attend !" : `Outil ${mission.step+1} sur 4`,resume:true},
+    daily: daily === "resume" && { action:"daily",title:"Défi du jour",subtitle:"Ma partie",resume:true },
+    express: prog.attempts.express && {action:"express",title:"Révision express",subtitle:"Ma partie",resume:true},
+    mistakes: prog.attempts.erreurs && {action:"mistakes",title:"Mes questions à revoir",subtitle:"Ma partie",resume:true},
+    theme: currentTopic && { action:saved.action, title:currentTopic.name, lesson:currentTopic.id,
+      subtitle:saved.action === "lesson" ? "Ma leçon" : "Mon entraînement", resume:true }
+  };
+  const last = Object.hasOwn(tasks,prog.lastGame) && tasks[prog.lastGame];
+  const pending = last || Object.values(tasks).find(Boolean);
+  if (pending) return pending;
+  if (prog.mistakes?.length) {
+    const n = Math.min(5, prog.mistakes.length);
+    return {action:"mistakes", title:"Je réessaie sans indice", subtitle:"Mes révisions",
+      tip:n === 1 ? "Une question à retrouver" : `${n} questions à retrouver`};
+  }
+  if (topics.every(topic => earned(topic.id)) && !earned(exam.id)) {
+    return {action:"start",title:exam.name,subtitle:"Dernière étape",lesson:exam.id,tip:"10 questions pour la grande rosette."};
+  }
+  const hunt = nextHunt();
+  if (hunt) return { action:"hunt",title:hunt.name,subtitle:"Chasse aux étoiles",lesson:hunt.id,
+    tip:`Étape ${topics.indexOf(hunt)+1} sur 8 · 3 étoiles à trouver` };
+  const next = topics.find(topic => !prog.lu[topic.id]) || topics.reduce((a,b) => scoreFraction(b.id) < scoreFraction(a.id) ? b : a);
+  const lesson = !prog.lu[next.id];
+  return { action:lesson ? "lesson" : "start", title:next.name, subtitle:lesson ? "Ma leçon" : "Mon entraînement", lesson:next.id };
 }
 
 function renderHome() {
@@ -298,20 +288,24 @@ function renderHome() {
   const app = $("#app");
   app.classList.add("has-tabs");
   app.style.setProperty("--tc", "#216347");
-  app.innerHTML = `${header(true)}
-    <div id="galop-home"></div>
-    ${dailyTiles(daily)}
+  app.innerHTML = `<div class="pasture">${clubHeader()}
+      <div id="galop-home"></div>
+    </div>
+    <div class="quick-play">
+      ${groomMissionCard(true)}
+      ${dailyTiles(daily)}
+    </div>
+    ${primary.action !== "mistakes" && prog.mistakes?.length ? `<button class="review-link" data-act="mistakes">Je révise mes questions difficiles (${prog.mistakes.length})</button>` : ""}
     <section class="route" aria-labelledby="route-title">
-      <h2 class="section-title" id="route-title">Mon parcours</h2>
+      <div id="route-progress"></div>
       <div class="club-route">
         ${THEMES.map((topic, index) => topicCard(topic, index, topic.id === activeTopic)).join("")}
       </div>
-      ${groomMissionCard()}
     </section>
     <footer class="parent">Ta progression est enregistrée dans ce navigateur. Ton moniteur t’accompagne pour les exercices avec un cheval. <a class="source-link" href="${FFE_GUIDE}">Programme de la FFE</a></footer>
     ${navigationSlot}`;
   mountHome($("#galop-home"), {
-    pony: myName(), scene: scene("pas", myColors(), undefined, { wide: true }), completed: topics.filter(topic => earned(topic.id)).length,
+    pony: myName(), stars:totalStars(), completed: topics.filter(topic => earned(topic.id)).length,
     total: topics.length, lessonsRead: topics.filter(topic => prog.lu[topic.id]).length, examPassed: earned("examen"), primary
   });
   mountNavigation("home");
@@ -325,7 +319,8 @@ function topicCard(topic, index, active) {
   const attempt = prog.attempts[topic.id];
   const lessonRead = prog.lu[topic.id];
   const pendingLesson = !lessonRead && prog.pages[topic.id] > 0;
-  const status = attempt ? "Entraînement en cours" : best ? `Meilleur : ${best.s} / ${best.t}` : "Pas encore joué";
+  const status = attempt ? "En cours" : best ? `${won ? "Rosette gagnée" : "Record"} · ${best.s} / ${best.t}` : "Rosette à 80 % de réussite";
+  const stars = starCount(prog.flags,topic.id);
   const lessonLabel = pendingLesson ? "Reprendre la leçon" : "J’apprends";
   const gameLabel = attempt ? (topic.exam ? "Reprendre l’examen" : "Reprendre le jeu")
     : (topic.exam ? "Je passe l’examen" : "Je m’entraîne");
@@ -335,11 +330,13 @@ function topicCard(topic, index, active) {
       <div class="route-illustration">${MAP_ICON[topic.id]()}</div>${active ? '<span class="route-here">À toi !</span>' : ""}
     </div>
     <div class="stop-card">
-      <span class="step">${topic.exam ? "Dernière étape" : `Étape ${index + 1}`}</span>
+      <div class="stop-title"><span class="step">${topic.exam ? "Dernière étape" : `Étape ${index + 1}`}</span>
+      ${topic.exam ? "" : starStrip(stars)}</div>
       <h3>${esc(topic.name)}</h3><p>${esc(topic.desc)}</p>${topic.exam && jjDays() !== null && jjDays() >= 0 ? `<p class="jj-mini">Mon examen : ${esc(jjLabel())}</p>` : ""}
       <div class="route-state">${rosette(won)}<span>${status}</span>${lessonRead ? '<span class="route-read">✓ Leçon lue</span>' : ""}</div>
       <div class="meter mini" aria-hidden="true"><span style="width:${Math.round(scoreFraction(topic.id) * 100)}%"></span></div>
       <div class="acts">
+        ${!topic.exam && (!prog.hunt || prog.hunt.topic === topic.id) ? `<button class="btn hunt-link" data-act="hunt" data-id="${topic.id}" aria-label="${stars === 3 ? 'Rejouer · ' : ''}Chasse aux étoiles · ${esc(topic.name)}">${stars === 3 ? 'Rejouer' : 'Les étoiles'}</button>` : ""}
         ${topic.exam ? '<button class="btn" data-act="guide">Comment ça se passe ?</button><button class="btn" data-act="jj-open">Le jour J</button><button class="btn" data-act="px-start">Examen pratique</button>'
           : `<button class="btn" data-act="lesson" data-id="${topic.id}" ${pendingLesson ? "data-resume" : ""} aria-label="${lessonLabel} · ${esc(topic.name)}">${lessonLabel}</button>`}
         <button class="btn main" data-act="start" data-id="${topic.id}" aria-label="${gameLabel} · ${esc(topic.name)}">${gameLabel}</button>
@@ -371,9 +368,11 @@ function clubTile(action, icon, title, detail, color) {
 function renderGames() {
   const mistakes = (prog.mistakes || []).length;
   hubShell("Jeux", `
+    <button class="hunt-launch" data-act="hunt">${starIcon}<span>Chasse aux étoiles<small>${prog.hunt ? 'Continuer' : nextHunt() ? 'Jouer' : 'Rejouer'} · ${totalStars()} / 24 étoiles</small></span></button>
     ${dailyTiles(dailyStatus())}
     <div class="hub-grid">
       ${clubTile("express", rosette(true), "Révision express", prog.attempts.express ? "Reprendre la série" : "5 questions, à ton rythme", "#b58218")}
+      ${clubTile("trail", art("licol"), "La piste aux plots", prog.trail ? "Continuer à pied" : "Guide ton poney à pied", "#168177")}
       ${clubTile("px-start", ICON_JUMP, "Examen pratique", prog.pxBest ? `Record : ${prog.pxBest} / 7` : "7 épreuves comme au club", "#216347")}
       ${clubTile("mistakes", ICON_RETRY, "Mes erreurs", mistakes ? `${mistakes} à revoir` : "Aucune erreur à revoir", "#9b59b6")}
       ${clubTile("ride3d", ICON_TRAIL, "Balade en 3D", "Deux parcours pour jouer avec les allures", "#e0484a")}
@@ -401,7 +400,9 @@ function renderProfile() {
         ${rank.next ? `<div class="meter" aria-hidden="true"><span style="width:${rank.pct}%"></span></div><small>Encore ${rank.next.at - prog.fers} fers pour le niveau suivant</small>` : "<small>Niveau maximum !</small>"}</div>
     </section>
     <div class="me-stats"><span>${rosette(rosettes > 0)}<b>${rosettes} / ${topics.length + 1}</b> rosettes</span><span>${ICON_FER}<b>${prog.fers}</b> fers</span></div>
+    <p class="hint prize-key">Une rosette par thème réussi et une pour la mission pansage. ${earned("examen") ? "Tu as aussi la grande rosette de l’examen blanc !" : "L’examen blanc a sa propre grande rosette."}</p>
     <div class="hub-grid">
+      ${clubTile("hunt", starIcon, "Mes étoiles", `${totalStars()} / 24 étoiles`, "#e9a100")}
       ${clubTile("pony", miniPony(), "Mon poney", "Sa robe et son nom", "#b5652f")}
       ${clubTile("album", ICON_STICKER, "Mon album", `${STICKERS.filter(sticker => sticker.ok()).length} / ${STICKERS.length} autocollants`, "#d26b66")}
       ${clubTile("obj", ICON_CHECKLIST, "Mes objectifs", `${objectives.done} / ${objectives.total} cochés`, "#2c7a56")}
@@ -417,11 +418,11 @@ function renderRevisionSheets() {
   hubShell("Fiches de révision", `
     <div class="row-start revision-actions"><button class="btn" data-act="print-sheets">Imprimer les fiches</button></div>
     <div id="galop-revision"></div>`, "revision-sheets");
-  mountRevisionSheets($("#galop-revision"), speak, canSpeak);
+  mountRevisionSheets($("#galop-revision"), speak, canSpeak, MAP_ICON);
 }
 
 /* ---------- Objectifs ---------- */
-function renderObj() {
+function renderObj(focusKey) {
   hush(); S = null; L = null;
   const nObj = OBJ.reduce((n, [, l]) => n + l.length, 0), okObj = OBJ.reduce((n, [, l]) => n + l.filter(([k]) => prog.obj[k]).length, 0);
   shell("Mes repères au club", `
@@ -432,9 +433,31 @@ function renderObj() {
     ${OBJ.map(([g, list]) => `<h3 class="section-title" style="font-size:22px">${g}</h3>
       <div class="obj-list">${list.map(([k, label, th]) => `<div class="obj ${prog.obj[k] ? "ok" : ""}">
         <button class="obj-box" data-act="objtoggle" data-k="${k}" aria-pressed="${!!prog.obj[k]}"><span class="tick">${prog.obj[k] ? "✓" : ""}</span>${esc(label)}</button>
-        ${LESSONS[th] ? `<button class="btn small" data-act="lesson" data-id="${th}">Revoir</button>` : ""}</div>`).join("")}</div>`).join("")}
+        <button class="btn small" data-act="club-preview" data-k="${k}" aria-label="Revoir · ${esc(label)}">${th === "dico" ? "Dico" : "Revoir"}</button></div>`).join("")}</div>`).join("")}
     <p class="hint">Ton moniteur valide les gestes que tu as appris au club. <a class="source-link" href="${FFE_GUIDE}">Voir le programme FFE</a>.</p>`,
-    "Mes repères au club. Coche ce que tu sais faire.");
+    "Mes repères au club. Coche avec ton moniteur ce que tu as travaillé au club.");
+  if (focusKey) document.querySelector(`[data-act="club-preview"][data-k="${focusKey}"]`)?.focus();
+}
+
+// A quick look at a skill must not change the reading bookmark or mark a whole lesson read.
+function previewObjective(key) {
+  const skill = OBJ.flatMap(([, skills]) => skills).find(([id]) => id === key);
+  if (!skill) return;
+  const [, label, topic, index] = skill;
+  if (topic === "dico") return renderDico(key);
+  hush(); resetActivity();
+  const page = LESSONS[topic][index];
+  shell("Mes repères au club", `
+    <h2 class="prompt">${esc(page.title)}</h2>
+    <p class="hint">Au club avec mon moniteur · ${esc(label)}</p>
+    ${page.visual?.() || ""}
+    ${page.extra?.() || ""}
+    <div class="lesson-text">${page.text}</div>
+    <div class="row-start">
+      <button class="btn main" data-act="obj" data-k="${key}">Mes repères</button>
+      <button class="btn" data-act="lesson" data-id="${topic}">Toute la leçon</button>
+    </div>`, page.title + ". " + plain(page.text), "", THEME_COLOR[topic]);
+  page.onShow?.();
 }
 function renderGuide() {
   hush(); S = null; L = null;
@@ -442,6 +465,7 @@ function renderGuide() {
     <h2 class="prompt">Comment se passe le Galop 1 ?</h2>
     <div class="visual">${scene("trot", ROBES.gris.colors)}</div>
     <div class="lesson-text">
+      <p>${club.exam}</p>
       <p>Le Galop 1 montre que tu sais t'occuper d'un cheval <b>à pied</b>, monter <b>à cheval</b> au pas et au trot, galoper quelques foulées, et que tu connais les <b>bases</b> sur le cheval.</p>
       <p>Souvent, il n'y a pas un grand jour d'examen : ton <b>moniteur t'observe pendant les cours</b>. Dans certains clubs, il y a une petite séance d'examen. Quand tout est bon, il valide ton galop, et il apparaît sur ta <b>licence FFE</b>.</p>
       <p>Ton moniteur regarde comment tu t'occupes de ton poney, comment tu le mènes à pied et comment tu te débrouilles en selle. Il peut aussi te poser des questions sur le cheval, le matériel et la sécurité.</p>
@@ -459,6 +483,7 @@ function renderGuide() {
 
 /* ---------- Leçon ---------- */
 function startLesson(id, resume = false) {
+  prog.lastGame = "theme";
   hush(); S = null;
   const i = resume ? Math.max(0, Math.min(prog.pages[id] || 0, LESSONS[id].length - 1)) : 0;
   L = { id, i };
@@ -485,9 +510,9 @@ function renderLesson() {
     ${p.tip ? tip(p.tip) : ""}
     ${last && lessonPool(L.id).length ? miniCheck(L.id) : ""}
     <div class="lesson-nav">
-      <button class="btn" data-act="lprev" ${L.i === 0 ? "disabled" : ""}>← Avant</button>
+      <button class="btn" data-act="lprev" ${L.i === 0 ? "disabled" : ""}>Avant</button>
       ${last ? `<button class="btn main big" data-act="start" data-id="${L.id}">Je m'entraîne !</button>`
-             : `<button class="btn main big" data-act="lnext">Suite →</button>`}
+             : `<button class="btn main big" data-act="lnext">Suite</button>`}
     </div>`, p.speak || (p.title + ". " + plain(p.text) + (p.tip ? " Le savais-tu ? " + p.tip : "")), dots, THEME_COLOR[L.id]);
   if (p.onShow) p.onShow();
 }
@@ -506,6 +531,7 @@ function startTheme(id) {
 
 function beginAttempt(t, build) {
   hush(); L = null;
+  prog.lastGame = t.custom ? (t.id === "express" ? "express" : "mistakes") : "theme";
   const saved = prog.attempts[t.id] || {
     rounds: build(), i: 0, score: 0, total: 0, streak: 0, credited: 0, uid: UID
   };
@@ -574,7 +600,7 @@ function feedback(ok, explain, fer = true) {
   return `<div class="feedback ${ok ? "good" : "bad"}" role="status">
     <div class="fb-row">${mascot(ok)}<div class="fb-txt">
       <strong>${ok ? praise + (fer && S.roundEarned ? " +1 fer" : "") : retry}</strong> ${streak}
-      <p>${answer}${esc(explain)}</p></div></div>
+      <p>${esc(explain)}</p></div></div>
     <div class="row-end"><button class="btn main big" data-act="next">Suivant →</button></div></div>`;
 }
 function next() {
@@ -600,13 +626,16 @@ function roundChoice(r) {
 }
 function answer(btn) {
   const r = S.rounds[S.i], ok = btn.dataset.v === r.answer;
+  hush();
   prog.attempts[S.t.id].answers[S.i] = answerEntry(r, btn.dataset.v);
   document.querySelectorAll(".choice").forEach(b => { b.disabled = true; if (b.dataset.v === r.answer) b.classList.add("good"); });
   if (!ok) btn.classList.add("bad");
   result(ok, btn);
   if (!ok) recordMistake(r); else forgetMistake(r);
-  showFeedback(ok, r.explain);
-  current.speak = (ok ? "Bravo ! " : `La bonne réponse : ${r.answer}. `) + r.explain;
+  const explanation = ok ? r.explain : `La bonne réponse est « ${r.answer} ». ${r.explain}`;
+  showFeedback(ok, explanation);
+  current.speak = (ok ? "Bravo ! " : "Presque ! ") + explanation;
+  $("#fb button")?.focus({preventScroll:true});
   $("#fb").scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "nearest" });
 }
 
@@ -860,7 +889,7 @@ function tackTap(btn) {
   $("#hint").textContent = say[id] + (r.on.length < 3 ? " Et ensuite ?" : "");
   if (r.on.length === 3) {
     confetti(60);
-    showFeedback(true, myName() + " est prêt ! Avant de monter, n'oublie pas de vérifier que la sangle est bien serrée.", false);
+    showFeedback(true, myName() + " est équipé ! Avant de monter, fais vérifier ton casque, ta sangle et tes étriers par ton moniteur.", false);
     $("#fb").scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "nearest" });
   }
 }
@@ -869,7 +898,9 @@ function renderEnd() {
   const { t, score, total } = S;
   const prev = prog.best[t.id];
   if (!t.custom && (!prev || score / total > prev.s / prev.t)) prog.best[t.id] = { s: score, t: total };
-  const answers = prog.attempts[t.id].answers.filter(Boolean);
+  const entries = prog.attempts[t.id].answers;
+  const report = t.exam ? examReport(S.rounds, entries, questionInfo) : null;
+  const answers = entries.filter(Boolean);
   if (answers.length) prog.answers[t.id] = answers;
   delete prog.attempts[t.id];
   if (prog.activity?.id === t.id) delete prog.activity;
@@ -877,24 +908,37 @@ function renderEnd() {
   const win = score / total >= 0.8;
   const remaining = (prog.mistakes || []).length;
   const msg = t.id === "erreurs"
-    ? remaining ? `Tu as encore ${remaining} question${remaining > 1 ? "s" : ""} dans « Mes erreurs ».` : "Tu as corrigé toutes les questions à revoir !"
+    ? remaining ? `Tu as encore ${remaining} question${remaining > 1 ? "s" : ""} dans « À revoir ».` : "Tu as corrigé toutes les questions à revoir !"
     : t.id === "express" ? "Tu peux refaire une série ou revoir les questions qui t’ont fait hésiter."
-    : win ? t.exam ? "Examen blanc réussi ! Montre à ton moniteur ce que tu sais faire au club." : "Tu as gagné la rosette de ce thème !"
+    : win ? t.exam ? "Tu as gagné la grande rosette de l’examen blanc !" : "Tu as gagné la rosette de ce thème !"
     : `Pour gagner la rosette, il faut au moins ${Math.ceil(total * 0.8)} bonnes réponses.`;
+  const priority = report?.retry[0];
+  const recommendation = priority ? (priority.safety ? "Sécurité à revoir avec ton moniteur" : "Ton prochain défi") : "";
+  const reminders = report?.reminders || [];
+  const topics = report?.topics.map(id => THEMES.find(theme => theme.id === id)) || [];
   const stars = score / total >= .95 ? 3 : score / total >= .8 ? 2 : score / total >= .5 ? 1 : 0;
   stageShell(`<div class="end ${win ? "victory" : ""}">
       <div class="end-hero"><div class="pony-big ${win ? "nod" : ""}">${miniPony()}</div><div class="${win ? "motion-rosette" : ""}">${rosette(win, "big-rosette")}</div></div>
       <div class="stars" aria-label="${stars} étoiles sur 3">${[0, 1, 2].map(i => `<span class="star ${i < stars ? "on" : ""}" style="animation-delay:${.3 + i * .25}s">★</span>`).join("")}</div>
       <div class="score">${score} / ${total}</div>
-      <h2 class="prompt">${win ? "Championne !" : "Bien essayé !"}</h2>
+      <h2 class="prompt">${win ? "Bravo !" : "Bien essayé !"}</h2>
       <p>${esc(msg)}</p>
+      ${priority ? `<div class="exam-tip">
+        <h3>${recommendation}</h3>
+        ${reminders.map(text => `<p>${esc(text)}</p>`).join("")}
+        <div class="actions">
+          ${topics.map(topic => `<button class="btn" data-act="lesson" data-id="${topic.id}">Revoir · ${esc(topic.name)}</button>`).join("")}
+        </div></div>` : ""}
+      ${t.exam ? `<p class="exam-club">${club.exam}</p>` : ""}
       ${answerGroup("Mes réponses", answers)}
       <div class="actions">
         ${LESSONS[t.id] && !win ? `<button class="btn big" data-act="lesson" data-id="${t.id}">Revoir la leçon</button>` : ""}
-        <button class="btn big" data-act="${t.id === "express" ? "express" : t.custom ? "mistakes" : "start"}" data-id="${t.id}">Rejouer</button>
-        ${t.id === "express" && remaining ? '<button class="btn big" data-act="mistakes">Mes erreurs</button>' : ''}
+        ${t.id === "erreurs"
+          ? remaining ? '<button class="btn big" data-act="mistakes">Continuer à réviser</button>' : ''
+          : `<button class="btn big" data-act="${t.id === "express" ? "express" : "start"}" data-id="${t.id}">Rejouer</button>`}
+        ${t.id !== "erreurs" && remaining ? '<button class="btn big" data-act="mistakes">Revoir mes erreurs</button>' : ''}
         <button class="btn main big" data-act="home">Suite du parcours</button></div>
-    </div>`, `${score} sur ${total}. ${msg}`);
+    </div>`, `${score} sur ${total}. ${msg} ${recommendation} ${reminders.join(" ")} ${t.exam ? club.exam : ""}`);
   if (win) { confetti(170); sfx.win(); }
   playerEffect(checkStickers, 1500);
 }
@@ -1003,7 +1047,8 @@ const DICO = [
   ["Alezan", "Robe rousse, avec la crinière et la queue de la même couleur ou plus claires."],
   ["Allures", "Les façons d'avancer du cheval : le pas, le trot et le galop."],
   ["Antérieurs", "Les deux jambes de devant du cheval."],
-  ["Assiette", "Ta façon de t'asseoir sur le cheval, et le poids de ton corps."],
+  ["Arrêt", "Le moment où le poney s’immobilise."],
+  ["Assiette", "Ta façon d'être assise sur le cheval, et le poids de ton corps."],
   ["Bai", "Robe marron avec la crinière, la queue et le bas des jambes noirs."],
   ["Bouchon", "Brosse à poils durs qu'on passe dans le sens du poil."],
   ["Box", "La « chambre » du cheval à l'écurie."],
@@ -1012,8 +1057,10 @@ const DICO = [
   ["Crins", "Les longs poils de la crinière et de la queue."],
   ["Croupe", "Le haut de l'arrière du cheval, entre le dos et la queue."],
   ["Cure-pied", "Crochet pour nettoyer le dessous des sabots."],
+  ["Croupe", "Le haut de l’arrière du poney, juste avant la queue."],
   ["Encolure", "Le cou du cheval."],
-  ["Étalon", "Un cheval mâle, le papa du poulain."],
+  ["Étalon", "Un mâle reproducteur."],
+  ["Étrille", "Brosse en caoutchouc qu'on passe en petits ronds pour décoller la poussière."],
   ["Étrier", "L'anneau de métal où tu poses ton pied."],
   ["Étrille", "Brosse en caoutchouc qu'on passe en petits ronds pour décoller la poussière."],
   ["Étrivière", "La courroie de cuir qui tient l'étrier."],
@@ -1022,15 +1069,17 @@ const DICO = [
   ["Fourchette", "La partie en forme de V sous le sabot. Elle est sensible."],
   ["Garrot", "La bosse au bout de la crinière. On mesure le cheval à cet endroit."],
   ["Herbivore", "Qui mange des plantes. Le cheval mange surtout de l'herbe et du foin."],
-  ["Hongre", "Un cheval mâle qui ne peut pas avoir de bébés."],
+  ["Hongre", "Un cheval mâle castré."],
   ["Jarret", "L'articulation pointue au milieu des jambes de derrière."],
-  ["Jument", "La maman du poulain."],
-  ["Licence", "La carte de la FFE qui t'assure et enregistre tes galops."],
+  ["Jument", "La femelle adulte du cheval."],
+  ["Licence", "Elle permet à ton club d’enregistrer tes Galops auprès de la FFE."],
   ["Licol", "Ce qu'on met sur la tête pour attacher le cheval ou le mener à pied."],
   ["Longe", "La corde qu'on accroche au licol."],
   ["Manège", "Grande salle couverte où l'on monte à cheval."],
+  ["Montant", "Sur le filet ou le licol, la lanière qui longe la joue."],
   ["Montoir", "Petit escalier qui aide à monter à cheval."],
   ["Mors", "La barre de métal dans la bouche du cheval, attachée aux rênes."],
+  ["Muserolle", "La partie du licol ou du filet qui entoure le nez."],
   ["Naseaux", "Les trous du nez du cheval."],
   ["Noir", "Robe noire partout : les poils, la crinière et la queue."],
   ["Nœud de sécurité", "Nœud pour attacher le cheval. On tire sur le bout libre et il se défait d'un coup."],
@@ -1048,17 +1097,19 @@ const DICO = [
   ["Sangle", "La large bande qui tient la selle en passant sous le ventre."],
   ["Sellerie", "La pièce où l'on range les selles et les filets."],
   ["Tapis de selle", "Le tapis qu'on pose sous la selle pour protéger le dos du cheval."],
+  ["Têtière", "La partie du licol ou du filet qui passe derrière les oreilles."],
   ["Transition", "Le passage d'une allure à une autre, par exemple du pas au trot."],
   ["Trot enlevé", "Au trot, se lever et s'asseoir en rythme."],
   ["Troussequin", "L'arrière de la selle, qui remonte derrière toi."]
 ];
-function renderDico(q = "") {
+function renderDico(fromObjective = "") {
   hush(); S = null; L = null; flag("dico");
   shell("Mon petit dico", `
     <h2 class="prompt">Mon petit dico du cheval</h2>
     <p class="hint">Tous les mots du Galop 1. Touche un mot pour l'entendre.</p>
-    <label class="hint" for="dico-q">Chercher un mot :</label>
-    <input id="dico-q" class="pony-input" value="${esc(q)}" placeholder="Par exemple : garrot" autocomplete="off">
+    ${fromObjective ? `<button class="btn small" data-act="obj" data-k="${esc(fromObjective)}">Mes repères</button>` : ""}
+    <label class="hint" for="dico-q">Chercher un mot</label>
+    <input id="dico-q" class="pony-input" placeholder="Essaie le mot garrot" autocomplete="off">
     <div class="dico" id="dico-list"></div>`, "Mon petit dico du cheval. Touche un mot pour l'entendre.");
   const list = $("#dico-list"), inp = $("#dico-q");
   const norm = x => x.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -1081,7 +1132,7 @@ const FACTS = [
   "Un cheval ne peut pas vomir.",
   "Les yeux du cheval sont parmi les plus grands de tous les animaux terrestres.",
   "Un poulain se met debout et marche peu de temps après sa naissance, souvent en moins d'une heure.",
-  "Le cheval peut somnoler debout : ses jambes se bloquent pour qu'il ne tombe pas. Mais pour le sommeil profond, il se couche.",
+  "Un cheval peut somnoler debout. Il se couche aussi pour dormir.",
   "On peut deviner l'âge d'un cheval en regardant ses dents.",
   "Le cheval respire seulement par le nez, jamais par la bouche.",
   "Un cheval boit souvent entre 20 et 50 litres d'eau par jour.",
@@ -1089,12 +1140,8 @@ const FACTS = [
   "Au pré, un cheval peut passer plus de 12 heures par jour à manger de l'herbe.",
   "Les chevaux se parlent avec leurs oreilles, leur queue, leur tête et des hennissements.",
   "La fourchette, sous le sabot, aide le sang à circuler quand le cheval marche.",
-  "Le poney n'est pas un bébé cheval : c'est un petit cheval adulte, de 1,48 m au garrot au maximum.",
-  "Les chevaux ont une très bonne mémoire : ils reconnaissent les personnes qui s'occupent d'eux.",
-  "Le cheval voit presque tout autour de lui, sauf juste derrière lui et juste devant son nez.",
-  "Le cheval peut tourner chaque oreille séparément, pour écouter de deux côtés à la fois.",
-  "Au pré, deux chevaux amis se grattent souvent le garrot avec les dents : c'est leur façon de se faire un câlin.",
-  "Un cheval adulte a entre 36 et 44 dents."
+  "Un poney reste petit même quand il est adulte. Le petit d’une jument s’appelle un poulain.",
+  "Les chevaux ont une très bonne mémoire : ils reconnaissent les personnes qui s'occupent d'eux."
 ];
 function factCard() {
   const f = FACTS[prog.fact % FACTS.length];
@@ -1108,6 +1155,8 @@ function factCard() {
 function flag(k) { prog.flags = prog.flags || {}; if (!prog.flags[k]) { prog.flags[k] = true; saveProg(); } }
 const shoeSticker = c => `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 28 C3 20 3 9 9 5 C12 3 20 3 23 5 C29 9 29 20 24 28" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/></svg>`;
 const STICKERS = [
+  { id: "hunt3", name: "Premières étoiles", how: "Trouve 3 étoiles dans la chasse", icon: () => starIcon, ok: () => totalStars() >= 3 },
+  { id: "hunt24", name: "Poney des étoiles", how: "Trouve les 24 étoiles", icon: () => miniPony(), ok: () => totalStars() === 24 },
   ...THEMES.filter(t => !t.exam).map(t => ({ id: "r-" + t.id, name: "Rosette : " + t.name, how: "Gagne la rosette de l'étape « " + t.name + " »", icon: () => MAP_ICON[t.id](), ok: () => earned(t.id) })),
   { id: "exam", name: "Grande rosette", how: "Réussis l'examen blanc", icon: () => rosette(true, "map-rosette"), ok: () => earned("examen") },
   { id: "lv1", name: "En selle", how: "Gagne 20 fers", icon: () => shoeSticker("#b07a3c"), ok: () => prog.fers >= 20 },
@@ -1115,11 +1164,12 @@ const STICKERS = [
   { id: "lv3", name: "Championne du club", how: "Gagne 120 fers", icon: () => shoeSticker("#f0b429"), ok: () => prog.fers >= 120 },
   { id: "lu", name: "Grande lectrice", how: "Lis toutes les leçons", icon: () => art("selle"), ok: () => Object.keys(LESSONS).every(k => prog.lu[k]) },
   { id: "pony", name: "Mon poney", how: "Choisis la robe et le nom de ton poney", icon: () => miniPony(), ok: () => prog.flags && prog.flags.pony },
+  { id: "trail", name: "Guide de la piste", how: "Termine la piste aux plots à pied", icon: () => art("licol"), ok: () => !!prog.flags.trail },
   { id: "ride", name: "Balade en 3D", how: "Fais une balade en 3D", icon: () => art("etriers"), ok: () => prog.flags && prog.flags.ride },
   { id: "dico", name: "Petite curieuse", how: "Ouvre ton petit dico", icon: () => art("peigne"), ok: () => prog.flags && prog.flags.dico },
-  { id: "obj", name: "Sur la bonne voie", how: "Coche la moitié de tes objectifs", icon: () => art("curepied"), ok: () => OBJ.reduce((n, [, l]) => n + l.filter(([k]) => prog.obj[k]).length, 0) >= 19 }
+  { id: "obj", name: "Presque prête", how: "Coche la moitié de tes objectifs", icon: () => art("curepied"), ok: () => OBJ.reduce((n, [, l]) => n + l.filter(([k]) => prog.obj[k]).length, 0) >= Math.ceil(objectiveCounts().total / 2) }
 ];
-function checkStickers() {
+export function checkStickers() {
   prog.stickers = prog.stickers || [];
   const fresh = STICKERS.filter(s => s.ok() && !prog.stickers.includes(s.id));
   if (!fresh.length) return;
@@ -1200,7 +1250,7 @@ const NOEUD = [
   ["Pourquoi attache-t-on son cheval avec un nœud de sécurité ?", ["Pour le libérer très vite s'il y a un problème", "Pour faire joli", "Pour qu'il ne puisse jamais partir"], "Si le cheval a peur ou se coince, on tire sur le bout libre et il est libéré d'un coup."],
   ["Pour défaire le nœud de sécurité, je tire sur…", ["Le bout libre de la longe", "La partie qui va au cheval", "Le licol"], "Tirer côté cheval serre le nœud. C'est le bout libre qui le défait."],
   ["J'attache mon cheval…", ["Assez court, à peu près à hauteur de son garrot", "Très long, au ras du sol", "Par la crinière"], "Trop long, il pourrait passer une jambe par-dessus la longe et se prendre dedans."],
-  ["Souvent, au club, on attache la longe à…", ["Une ficelle accrochée à l'anneau", "Une branche d'arbre", "La porte d'un box"], "La ficelle peut casser si le cheval panique : il ne se fait pas mal."]
+  ["Souvent, au club, on attache la longe à…", ["Une ficelle accrochée à l'anneau", "Une branche d'arbre", "La porte d'un box"], "La ficelle peut céder si le poney tire fort. Si ton poney panique, éloigne-toi et appelle ton moniteur."]
 ];
 
 /* Jeu : remettre les étapes dans l'ordre, puis libérer le cheval */
@@ -1212,9 +1262,9 @@ function roundKnot(r) {
       <div class="knot-cards">${r.order.map(i => `<button class="knot-card" data-act="knotcard" data-i="${i}">${knotSVG(i)}<span>${esc(KNOT_STEPS[i].t)}</span></button>`).join("")}</div>
       <div id="fb"></div>`, "Le nœud de sécurité. Remets les étapes dans l'ordre. Touche l'étape qu'on fait en premier.");
   } else {
-    stageShell(`<h2 class="prompt">Le cheval a peur ! Quel bout tires-tu pour le libérer ?</h2>
+    stageShell(`<h2 class="prompt">Sur le dessin, quel bout défait le nœud ?</h2>
       <div class="visual" id="kv">${knotSVG(3, { pull: true })}</div>
-      <p class="hint" id="hint">Touche A ou B.</p><div id="fb"></div>`, "Le cheval a peur ! Quel bout tires-tu pour le libérer ? A ou B ?");
+      <p class="hint" id="hint">Touche A ou B.</p><div id="fb"></div>`, "Sur le dessin, quel bout défait le nœud ? A ou B ?");
   }
 }
 function knotCard(btn) {
@@ -1226,7 +1276,7 @@ function knotCard(btn) {
     r.step++;
     if (r.step === 4) {
       $("#fb").innerHTML = `<div class="feedback good"><div class="fb-row">${mascot(true)}<div class="fb-txt"><strong>Bravo, le nœud est fait !</strong><p>Maintenant, un petit défi…</p></div></div>
-        <div class="row-end"><button class="btn main big" data-act="knotphase">Le défi →</button></div></div>`;
+        <div class="row-end"><button class="btn main big" data-act="knotphase">Le défi</button></div></div>`;
       $("#fb").scrollIntoView({ behavior: reduced() ? "auto" : "smooth", block: "nearest" });
     }
   } else {
@@ -1255,9 +1305,9 @@ const CORPS_QCM = [
   ["Comment s'appellent les jambes de devant ?", ["Les antérieurs", "Les postérieurs", "Les jarrets"], "Antérieurs = devant. Postérieurs = derrière."],
   ["Comment s'appellent les jambes de derrière ?", ["Les postérieurs", "Les antérieurs", "Les genoux"], "Les postérieurs sont les jambes de derrière. Ils ont un jarret."],
   ["Où mesure-t-on la taille d'un cheval ?", ["Au garrot", "Au bout des oreilles", "Au sommet de la tête"], "On mesure du sol jusqu'au garrot, car la tête bouge tout le temps."],
-  ["Un poney mesure au maximum…", ["1,48 m au garrot", "50 cm", "3 mètres"], "Au-dessus de 1,48 m au garrot, c'est un cheval."],
-  ["Le cheval respire…", ["Seulement par le nez", "Par la bouche", "Par les oreilles"], "Le cheval ne respire jamais par la bouche, seulement par les naseaux."],
-  ["Qui s'occupe de tailler les sabots ?", ["Le maréchal-ferrant", "Le moniteur", "Le boulanger"], "Le maréchal-ferrant taille les sabots et pose les fers."]
+  ["Où se trouve le garrot ?", ["Entre l’encolure et le dos", "Entre la croupe et la queue", "Entre les deux oreilles"], "Suis la crinière du haut de la tête vers le dos. Elle s’arrête au niveau du garrot."],
+  ["Le cheval respire…", ["Seulement par le nez", "Seulement par la bouche", "Par le nez et la bouche"], "Le cheval ne respire jamais par la bouche, seulement par les naseaux."],
+  ["Qui s'occupe de tailler les sabots ?", ["Le maréchal-ferrant", "Le sellier", "Le moniteur"], "Le maréchal-ferrant taille les sabots et pose les fers."]
 ];
 const ALLURES_QCM = [
   ["Le pas est une allure à…", ["4 temps", "2 temps", "3 temps"], "Au pas, on entend les 4 pieds se poser l'un après l'autre : 1, 2, 3, 4."],
@@ -1268,24 +1318,24 @@ const ALLURES_QCM = [
 ];
 const PANSAGE_PLUS = [
   ["Avant de curer un pied, je dis…", ["« Pied ! »", "« Au galop ! »", "Rien du tout"], "On prévient le cheval avec la voix, et on glisse la main le long de sa jambe."],
-  ["Pour curer un pied, je me place…", ["À côté de sa jambe, en regardant vers la queue", "Juste devant lui", "Sous son ventre"], "C'est la place la plus sûre : il te voit et ne peut pas te bousculer."],
+  ["Pour curer un pied, je me place…", ["À côté de sa jambe, en regardant vers la queue", "Juste devant lui", "Sous son ventre"], "Demande au moniteur de te montrer le geste. Si le poney bouge, laisse-lui de la place et appelle le moniteur."],
   ["Le peigne sert à…", ["Démêler la crinière et la queue", "Nettoyer les sabots", "Gratter la boue séchée"], "On démêle doucement, mèche par mèche."],
   ["Après le pansage, je range les brosses…", ["Dans la caisse de pansage", "Par terre dans le box", "Dans la mangeoire"], "Une brosse laissée par terre peut faire trébucher le cheval."]
 ];
 const VIE_PLUS = [
   ["Le foin, c'est…", ["De l'herbe séchée", "Des granulés", "De la paille pour dormir"], "On coupe l'herbe en été, on la fait sécher : c'est le foin."],
-  ["Un cheval mâle qui ne peut pas avoir de bébés s'appelle…", ["Un hongre", "Un étalon", "Un poulain"], "La plupart des chevaux mâles de club sont des hongres : ils sont plus calmes."],
+  ["Comment appelle-t-on un cheval mâle castré ?", ["Un hongre", "Un étalon", "Un poulain"], "Un hongre est un mâle castré. Il ne peut pas avoir de poulain."],
   ["Le cheval peut dormir…", ["Debout ou couché", "Seulement couché", "Jamais"], "Il somnole debout, et se couche pour dormir profondément."],
   ["La pouliche, c'est…", ["Une jeune femelle", "La maman", "Un âne"], "Poulain pour un jeune mâle, pouliche pour une jeune femelle."]
 ];
 const SECU_PLUS = [
-  ["J'entre dans le box en parlant au cheval, pour qu'il sache que j'arrive.", true, "Un cheval surpris peut sursauter. Ta voix le prévient."],
+  ["Avant d’entrer dans le box, je parle au poney et j’attends qu’il me remarque.", true, club.attention],
   ["Je peux passer sous la longe d'un cheval attaché.", false, "On ne passe jamais sous la longe : s'il lève la tête d'un coup, il peut te faire mal."],
   ["Quand je mène mon cheval, je le laisse passer devant moi.", false, "Tu restes à hauteur de son épaule, pas derrière lui."],
   ["Je donne des friandises à n'importe quel cheval sans demander.", false, "On demande toujours avant : certains chevaux n'ont pas le droit, et ça peut les rendre mordilleurs."]
 ];
 const ACHEVAL_PLUS2 = [
-  ["Pour passer du pas au trot, je…", ["Serre mes jambes plus fort", "Tire sur les rênes", "Me penche en arrière"], "Les jambes demandent d'avancer plus vite."],
+  ["Pour passer du pas au trot, je…", ["Presse doucement mes jambes", "Tire sur les rênes", "Me penche en arrière"], "Ton moniteur te montre comment demander le trot. Relâche la pression dès que ton poney répond."],
   ["Je tiens mes rênes…", ["Une dans chaque main, les pouces en haut", "Dans une seule main", "Enroulées autour des poignets"], "Les pouces en haut, les mains basses et près l'une de l'autre."],
   ["Au trot enlevé, je me lève…", ["Un temps sur deux", "Tout le temps", "Jamais"], "Je me lève, je m'assois, je me lève… en rythme avec le trot."],
   ["Pour m'équilibrer sur mes étriers, je…", ["Me lève un peu de la selle, talons bas", "M'assois au fond de la selle", "Lâche mes étriers"], "C'est la position d'équilibre : tu te tiens avec tes jambes, pas avec les rênes."]
@@ -1359,7 +1409,7 @@ function blitzEnd() {
   $(".stage").innerHTML = `<span class="theme-name">Défi éclair</span><div class="end">
     <div class="${record ? "rosette-win" : ""}">${rosette(record, "big-rosette")}</div>
     <div class="score">${BZ.score}</div><h2 class="prompt">${record ? "Nouveau record !" : "Temps écoulé !"}</h2>
-    <p>${BZ.score} bonnes réponses${BZ.wrong ? `, ${BZ.wrong} erreur${BZ.wrong > 1 ? "s" : ""} (à revoir dans « Mes erreurs »)` : ""}. Ton record : ${Math.max(best, BZ.score)}.</p>
+    <p>${BZ.score} bonnes réponses${BZ.wrong ? `, ${BZ.wrong} erreur${BZ.wrong > 1 ? "s" : ""} (à revoir dans « À revoir »)` : ""}. Ton record : ${Math.max(best, BZ.score)}.</p>
     <div class="actions"><button class="btn big" data-act="blitz">Rejouer</button><button class="btn main big" data-act="home">Retour au parcours</button></div></div>`;
   current.speak = `${BZ.score} bonnes réponses. ${record ? "Nouveau record !" : ""}`;
   if (record) { confetti(150); sfx.win(); } else sfx.pop();
@@ -1368,25 +1418,14 @@ function blitzEnd() {
 /* =========================================================
    Je révise mes erreurs
    ========================================================= */
-const mistakeId = r => r.reviewKey || r.prompt;
-const savedMistakeId = m => m.id || m.p;
-
 function recordMistake(r) {
-  if (r.reviewKey) {
-    prog.mistakes = [{ id: r.reviewKey }, ...(prog.mistakes || []).filter(m => savedMistakeId(m) !== mistakeId(r))];
-  } else {
-    if (r.type !== "choice" || r.visual || r.noRecord) return;
-    prog.mistakes = [{ p: r.prompt, c: r.choices, a: r.answer, e: r.explain, k: !!r.keep, vf: !!r.vf },
-      ...(prog.mistakes || []).filter(m => savedMistakeId(m) !== mistakeId(r))];
-  }
-  prog.mistakes = prog.mistakes.slice(0, 40);
+  prog.mistakes = remember(prog.mistakes, r);
   saveProg();
 }
 
 function forgetMistake(r) {
-  const list = prog.mistakes || [];
-  const nextList = list.filter(m => savedMistakeId(m) !== mistakeId(r));
-  if (nextList.length !== list.length) { prog.mistakes = nextList; saveProg(); }
+  const next = forget(prog.mistakes, r);
+  if (next.length !== (prog.mistakes || []).length) { prog.mistakes = next; saveProg(); }
 }
 
 function reviewQuestion(m) {
@@ -1415,11 +1454,12 @@ function startMistakes() {
   const list = prog.mistakes || [];
   if (!list.length && !prog.attempts.erreurs) {
     hush(); S = null; L = null;
-    shell("Mes erreurs", `<div class="end">${miniPonyBig()}<h2 class="prompt">Aucune erreur à revoir !</h2><p>Quand tu te trompes dans un jeu, la question arrive ici pour que tu puisses la retravailler.</p>
+    shell("À revoir", `<div class="end">${miniPonyBig()}<h2 class="prompt">Aucune erreur à revoir !</h2><p>Quand tu te trompes dans un jeu, la question arrive ici pour que tu puisses la retravailler.</p>
       <div class="actions"><button class="btn main big" data-act="blitz">Faire un défi éclair</button><button class="btn big" data-act="home">Retour</button></div></div>`, "Aucune erreur à revoir.", "", "#9b59b6");
     return;
   }
-  beginAttempt({ id: "erreurs", name: "Je révise mes erreurs", custom: true, short: true }, () => list.slice(0, 10).map(reviewQuestion));
+  const ordered = [...list].sort((a,b) => Number(questionInfo(b).safety) - Number(questionInfo(a).safety));
+  beginAttempt({ id: "erreurs", name: "Je révise mes erreurs", custom: true, short: true }, () => ordered.slice(0, 5).map(reviewQuestion));
 }
 const miniPonyBig = () => `<div class="pony-big">${miniPony()}</div>`;
 
@@ -1514,13 +1554,25 @@ document.addEventListener("change", e => {
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act;
-  if (a === "players") renderPlayers();
+  if (a === "intro-help") { hush(); $(".help-window").showModal(); }
+  else if (a === "players") renderPlayers();
   else if (a === "select-player") openPlayer(refreshPlayers().players.find(player => player.id === b.dataset.id));
   else if (a === "home") renderHome();
   else if (a === "games") renderGames();
   else if (a === "profile") renderProfile();
   else if (a === "export-profiles") exportProfiles();
-  else if (a === "groom-mission") startGroomMission();
+  else if (a === "trail") {
+    const player = activePlayer;
+    void import("./trail.js").then(({startTrail}) => {
+      if (b.isConnected && player === activePlayer) startTrail();
+    }).catch(() => {
+      if (!b.isConnected || player !== activePlayer) return;
+      shell("À pied", '<h2 class="prompt">La piste n’a pas pu se charger.</h2><div class="row-start"><button class="btn main" data-act="trail">Réessayer</button><button class="btn" data-act="lesson" data-id="apied">Voir la leçon</button></div>', "La piste n’a pas pu se charger. Tu peux réessayer ou revoir la leçon.");
+    });
+  }
+  else if (a === "hunt") startHunt(b.dataset.id);
+  else if (a.startsWith("hunt-")) huntAction(b);
+  else if (a === "groom-mission") { prog.lastGame = a; hush(); startGroomMission(); }
   else if (a === "groom-mission-tool") selectMissionTool(b.dataset.id);
   else if (a === "groom-mission-practice") practiceGroomMission();
   else if (a === "groom-mission-demo") showGroomDemo();
@@ -1577,7 +1629,8 @@ document.addEventListener("click", e => {
   else if (a === "ride3d") render3D();
   else if (a === "gtool") groomTool(b);
   else if (a === "tack") tackTap(b);
-  else if (a === "obj") renderObj();
+  else if (a === "obj") renderObj(b.dataset.k);
+  else if (a === "club-preview") previewObjective(b.dataset.k);
   else if (a === "pony") { flag("pony"); renderPony(); }
   else if (a === "album") renderAlbum();
   else if (a === "dico") renderDico();
@@ -1611,6 +1664,11 @@ document.addEventListener("click", e => {
     saveProg();
     stopHooves();
     const player = $(".gait-player");
+    const huntMotion = $(".hunt-motion .scene");
+    if (prog.sound && huntMotion && !prog.hunt?.solved) {
+      const gait = ["pas","trot","galop"].find(g => huntMotion.classList.contains("g-" + g));
+      if (gait) startHooves(gait);
+    }
     if (prog.sound && player && player.dataset.paused !== "true") {
       startHooves(player.dataset.gait, Number(player.dataset.speed));
     }

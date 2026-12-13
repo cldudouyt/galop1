@@ -30,3 +30,20 @@ Avant publication, enregistrer les modifications dans Git, exécuter les contrô
 Le dépôt Sites porte la source de ses publications. Toute publication externe à partir de GitHub doit reprendre le même état source et ses contrôles. Le retour à une version antérieure se fait en redéployant son artefact conservé. Exporter les profils avant de revenir à une version antérieure au journal de sauvegarde introduit ici.
 
 Les sauvegardes utilisent un journal local par opération. Chaque opération est enregistrée avant le retour à l’interface, puis intégrée au fichier de profils sous verrou lorsque Web Locks est disponible. Le journal reste lisible sans Web Locks. Les anciens exports au format 1 restent pris en charge. En cas d’échec du stockage, un message demande d’exporter les progrès de la page avant de la fermer.
+
+## Chasse aux étoiles
+
+L'accueil propose une découverte de trois questions par thème. Un indice ou une erreur ajoute une reprise de la question en fin de série. Les étoiles de découverte restent distinctes des rosettes des entraînements et de l’examen blanc. Une nouvelle partie du même thème ne cumule pas les étoiles.
+
+- `src/game/hunt.js` compose les 24 défis avec les dessins, les questions et les allures du jeu.
+- `src/game/hunt-model.js` gère les reprises et les identifiants des étoiles. Le profil conserve la partie en cours dans `hunt`, les étoiles dans `flags` et le dernier type d’activité dans `lastGame`. Ces champs sont facultatifs pour les anciens profils.
+- `src/game/groom-stroke.js` interprète les mouvements par rapport à la taille de la cible. Une commande accessible au clavier permet aussi de valider chaque geste.
+- Les polices et l’illustration d’accueil sont incluses dans le build et dans le cache hors connexion.
+
+## Révisions et gestes du club
+
+Les huit thèmes ont chacun une fiche de révision. Les 40 repères du club ouvrent le passage correspondant ou le dictionnaire, sans déplacer le marque-page de la leçon. Les cases se cochent avec le moniteur. La rosette obtenue à 8/10 dans l’examen blanc reste une récompense du jeu.
+
+- `src/game/club-content.js` rassemble les consignes communes. `src/game/objectives.js` relie les repères à leurs pages. Vérifier ces liens après une réorganisation des leçons.
+- `src/game/review-model.js` garde en mémoire les questions difficiles. Dans la chasse aux étoiles, l’indice ou l’erreur déclenche une révision. Une réussite au tour bonus ne suffit pas à l’effacer. La prochaine série propose jusqu’à cinq questions en commençant par la sécurité.
+- `src/game/trail-model.js` définit les deux tracés de la piste aux plots. L’accueil reprend l’étape enregistrée dans `trail`. La fin du parcours débloque un autocollant et inverse le tracé suivant. Le dessin et les animations se chargent à l’ouverture du jeu et respectent le réglage de réduction des animations.

@@ -145,6 +145,7 @@ function saveProg() {
   const saved = playerBook.players.find(player => player.id === activePlayer.id)?.progress;
   if (saved) {
     prog.fers = saved.fers;
+    if (saved.mistakes) prog.mistakes = structuredClone(saved.mistakes);
     if (saved.groomMission) prog.groomMission = structuredClone(saved.groomMission);
   }
   savedProgress = structuredClone(prog);
@@ -163,10 +164,10 @@ function profileCatalog() {
     activities: [...THEMES.map(theme => theme.id), "express", "erreurs", "blitz"],
     reviewKey(id) {
       const [kind, key, part] = id.split(":");
-      if (kind === "daily") return daily[key]?.includes(part);
-      return kind === "part" && !!PARTS[key] || kind === "robe" && !!ROBES[key]
-        || kind === "tool" && !!TOOL[key] || kind === "gait" && daily.gait.includes(key)
-        || kind === "diagram" && !!DIAGRAMS[key]?.[part];
+      if (kind === "daily") return ["brush", "lead"].includes(key) && daily[key].includes(part);
+      return kind === "part" && Object.hasOwn(PARTS,key) || kind === "robe" && Object.hasOwn(ROBES,key)
+        || kind === "tool" && Object.hasOwn(TOOL,key) || kind === "gait" && daily.gait.includes(key)
+        || kind === "diagram" && Object.hasOwn(DIAGRAMS,key) && Object.hasOwn(DIAGRAMS[key],part);
     }
   };
 }
@@ -196,7 +197,14 @@ function choosePlayer(form) {
   const book = refreshPlayers();
   const name = form.elements.firstName.value.trim().replace(/\s+/g, " ").normalize("NFC");
   if (!name) {
-    $("#player-error").textContent = "Écris ton prénom pour commencer.";
+    $("#player-error").textContent = "Écris un pseudo pour commencer.";
+    form.elements.firstName.setAttribute("aria-invalid", "true");
+    form.elements.firstName.oninput = () => {
+      if (!form.elements.firstName.value.trim()) return;
+      $("#player-error").textContent = "";
+      form.elements.firstName.removeAttribute("aria-invalid");
+      form.elements.firstName.oninput = null;
+    };
     form.elements.firstName.focus();
     return;
   }

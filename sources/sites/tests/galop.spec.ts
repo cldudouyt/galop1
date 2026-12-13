@@ -32,7 +32,7 @@ test.beforeEach(async ({ page }) => {
 
 test("reprend chaque étape et accorde la rosette une seule fois", async ({ page, context }) => {
   await begin(page);
-  await expect(primary(page)).toHaveAttribute("aria-label", "Le corps du cheval");
+  await expect(primary(page)).toHaveAttribute("aria-label", "Jouer · Le corps du cheval");
   await expect(page.getByRole("button", { name: /Caramel.*Mon poney/ })).toBeVisible();
   expect(await primary(page).evaluate(button => button.getBoundingClientRect().height)).toBeGreaterThanOrEqual(48);
   await newMission(page).click();
@@ -134,6 +134,8 @@ test("ouvre les fiches existantes et revient à la bonne leçon", async ({ page 
   await expect(mainMenu(page).getByRole("button", { name: "Fiches" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { name: "Fiches de révision" })).toBeFocused();
   await expect(page.getByRole("button", { name: "Imprimer les fiches" })).toBeVisible();
+  await expect(page.locator(".revision-sheet")).toHaveCount(8);
+  await expect(page.getByRole("button", { name: "Revoir la leçon À pied" })).toBeVisible();
   await page.getByRole("button", { name: "Revoir la leçon Le pansage" }).click();
   await expect(page.locator(".theme-name")).toContainText("Le pansage");
 });
@@ -201,14 +203,105 @@ test.describe("animations activées", () => {
 test("retrouve la carte, le parcours alterné et les quatre onglets sur téléphone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await page.getByLabel("Quel est ton prénom ?").fill("Camille");
+  await page.getByLabel(/choisis un pseudo/i).fill("Camille");
   await page.getByRole("button", { name: "En selle !" }).click();
 
-  await expect(page.locator(".home-card")).toHaveCSS("background-color", "rgb(31, 107, 76)");
-  await expect(primary(page)).toHaveAttribute("aria-label", "Le corps du cheval");
+  await expect(page.locator(".home-ready")).toHaveCSS("background-color", "rgb(31, 107, 76)");
+  await expect(primary(page)).toHaveAttribute("aria-label", "Jouer · Le corps du cheval");
   await expect(page.locator(".duo-tiles button")).toHaveCount(2);
   await expect(page.locator(".route-stop").nth(1)).toHaveClass(/right/);
   await expect(mainMenu(page).getByRole("button")).toHaveText(["Parcours", "Jeux", "Fiches", "Moi"]);
   await expect(mainMenu(page)).toHaveCSS("position", "fixed");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
+test("chasse aux étoiles sur petit écran avec reprise, indice et tour bonus", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await begin(page);
+  await primary(page).click();
+  const repere = (i: number) => page.getByRole("button", { name: new RegExp("Repère " + i) });
+  const next = page.getByRole("button", { name: "Suivant" });
+  await repere(2).click();
+  await expect(page.getByRole("status").filter({hasText:"garrot"})).toBeVisible();
+  await page.reload();
+  await expect(primary(page)).toHaveAccessibleName("Continuer · Le corps du cheval");
+  await primary(page).click();
+  await expect(repere(2)).toBeDisabled();
+  await repere(1).press("Enter");
+  await next.click();
+  await repere(3).click();
+  await next.click();
+  await repere(2).click();
+  await page.getByRole("button",{name:"Tour bonus"}).click();
+  await expect(page.getByRole("heading",{name:"Montre les oreilles."})).toBeVisible();
+  await repere(1).click();
+  await page.getByRole("button",{name:"Voir mes étoiles"}).click();
+  await expect(page.locator(".hunt-prize")).toContainText("3 / 24 étoiles");
+  await expect(page.getByRole("button", {name:"Je réessaie sans indice"})).toBeVisible();
+  await page.getByRole("button",{name:"Les robes"}).click();
+  await expect(page.locator(".picture-choices")).not.toContainText("Alezan");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.getByRole("button",{name:/Corps roux/}).click();
+  await expect(page.locator(".picture-choices")).toContainText("Alezan");
+});
+
+test("chaque repère du club ouvre son rappel et revient à la même ligne", async ({ page }) => {
+  await begin(page);
+  await page.getByRole("button", {name:"Mes repères au club", exact:true}).click();
+  const links = page.getByRole("button", {name:/^Revoir · /});
+  await expect(links).toHaveCount(40);
+  for (let i=0; i<40; i++) {
+    await links.nth(i).click();
+    await expect(page.getByRole("heading", {level:2})).toBeVisible();
+    await page.getByRole("button", {name:"Mes repères", exact:true}).click();
+    await expect(links.nth(i)).toBeFocused();
+  }
+  await expect(page.locator(".obj.ok")).toHaveCount(0);
+});
+
+test("la piste reprend au bon plot, accepte le clavier et inverse ses virages", async ({ page }) => {
+  await page.setViewportSize({width:320,height:640});
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await begin(page);
+  await mainMenu(page).getByRole("button", {name:"Jeux"}).click();
+  await page.getByRole("button", {name:/La piste aux plots/}).click();
+  const move = (name:string) => page.getByRole("button", {name,exact:true}).press("Enter");
+  await move("Arrêt");
+  await expect(page.getByRole("status").filter({hasText:"Indice"})).toContainText("Tout droit");
+  await move("Tout droit");
+  await move("À droite");
+  await expect(page.getByRole("heading", {name:/Vise le plot 3/})).toBeVisible();
+  await page.reload();
+  await expect(primary(page)).toHaveAccessibleName("Continuer · La piste aux plots");
+  await primary(page).click();
+  await expect(page.getByRole("heading", {name:/Vise le plot 3/})).toBeVisible();
+  for (const action of ["Tout droit","À droite","À gauche","Arrêt"]) await move(action);
+  await expect(page.getByRole("heading", {name:"Parcours terminé !"})).toBeVisible();
+  await move("Essayer le parcours miroir");
+  for (const action of ["Tout droit","À gauche","Tout droit","À gauche","À droite","Arrêt"]) await move(action);
+  await expect(page.getByRole("heading", {name:"Parcours terminé !"})).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("quatre profils et le bouton de départ restent visibles à 320 pixels", async ({ page }) => {
+  await page.setViewportSize({width:320,height:640});
+  await page.goto("/");
+  for (const name of ["Iris","Lou","Pistou"]) {
+    await page.getByPlaceholder("Ton pseudo").fill(name);
+    await page.getByRole("button", {name:"En selle !"}).click();
+    await mainMenu(page).getByRole("button",{name:"Moi"}).click();
+    await page.getByRole("button",{name:/Changer de joueur/}).click();
+  }
+  await expect(page.locator(".player-card")).toHaveCount(4);
+  for(const card of await page.locator(".player-card").all()) await expect(card).toBeInViewport({ratio:1});
+  const submit=page.getByRole("button",{name:"En selle !"});
+  await expect(submit).toBeInViewport({ratio:1});
+  const input=page.getByPlaceholder("Ton pseudo");
+  await input.fill("   ");
+  await submit.click();
+  await expect(input).toHaveAttribute("aria-invalid","true");
+  await input.fill("pistou");
+  await expect(page.locator("#player-error")).toBeEmpty();
+  await input.press("Enter");
+  await expect(page.getByRole("button",{name:/Pistou · Mon profil/})).toBeVisible();
 });

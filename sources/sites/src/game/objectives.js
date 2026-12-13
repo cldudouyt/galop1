@@ -1,0 +1,53 @@
+// Stable profile keys, with the lesson page to preview for each club skill.
+export const OBJ = [
+  ["À cheval", [
+    ["o-montoir", "Me mettre en selle avec un montoir", "acheval", 1],
+    ["o-ressangler", "Ressangler en selle (avec de l'aide si besoin)", "acheval", 6],
+    ["o-descendre", "Descendre toute seule", "acheval", 5],
+    ["o-renes", "Prendre, ajuster, allonger, lâcher et reprendre mes rênes", "acheval", 6],
+    ["o-etriers", "Chausser et déchausser mes étriers au pas", "acheval", 6],
+    ["o-posture", "Être bien assise au pas", "acheval", 2],
+    ["o-equilibre", "Tenir en équilibre sur mes étriers quelques foulées au pas et au trot", "acheval", 8],
+    ["o-galop", "Galoper quelques foulées", "acheval", 8],
+    ["o-transitions", "Passer de l'arrêt au pas et au trot, et revenir", "acheval", 8],
+    ["o-diriger", "Diriger au pas", "acheval", 3],
+    ["o-enleve", "Trotter enlevé en rythme sur un tracé simple", "acheval", 8],
+    ["o-parcours", "Réaliser un parcours type Galop 1", "acheval", 9],
+  ]],
+  ["À pied", [
+    ["o-position", "Me placer à côté de mon cheval", "apied", 0],
+    ["o-mener", "Le mener en main au pas, en lignes droites et en courbes, des deux côtés", "apied", 1],
+    ["o-arret", "M'arrêter avec lui", "apied", 2],
+    ["o-eloigner", "L'éloigner de moi", "apied", 3],
+  ]],
+  ["M’occuper du cheval", [
+    ["o-observer", "Observer mon cheval et son comportement", "securite", 3],
+    ["o-attention", "Capter son attention au box et à l'attache", "securite", 1],
+    ["o-aborder", "L'aborder et changer de côté en sécurité, le caresser", "securite", 1],
+    ["o-licol", "Mettre un licol", "materiel", 7],
+    ["o-noeud", "Faire un nœud d'attache", "securite", 5],
+    ["o-brosser", "Choisir les bonnes brosses selon la partie du corps", "pansage", 1],
+    ["o-terrain", "L'amener en filet en main sur le terrain", "apied", 0],
+    ["o-soins", "M'occuper de lui avant et après la séance", "pansage", 6],
+    ["o-desseller", "Desseller, enlever le filet, laver le mors et tout ranger dans la sellerie", "acheval", 10],
+  ]],
+  ["Connaître le cheval", [
+    ["o-respect", "Respecter le cheval", "securite", 3],
+    ["o-comportement", "Expliquer comment se comporte le cheval", "vie", 2],
+    ["o-postures", "Reconnaître ce que ses expressions et postures veulent dire", "securite", 3],
+    ["o-licolparts", "Nommer les parties du licol", "materiel", 7],
+    ["o-allures", "Reconnaître et nommer le pas, le trot et le galop", "acheval", 4],
+    ["o-robes", "Reconnaître les 3 robes : noir, alezan et bai", "robes", 0],
+    ["o-parties", "Nommer et montrer les principales parties du cheval", "corps", 0],
+    ["o-aides", "Expliquer les aides naturelles et artificielles", "acheval", 7],
+  ]],
+  ["Ce que je sais aussi", [
+    ["o-secucheval", "Les règles de sécurité à cheval", "securite", 7],
+    ["o-secupied", "Les règles de sécurité à pied", "securite", 2],
+    ["o-selle", "Les parties de la selle", "materiel", 5],
+    ["o-filet", "Les parties du filet", "materiel", 6],
+    ["o-espaces", "Les espaces de mon club", "vie", 5],
+    ["o-ffe", "Ce que sont mon club, ma licence et la FFE", "vie", 4],
+    ["o-vocab", "Expliquer les mots que j’apprends au club", "dico", 4],
+  ]]
+];

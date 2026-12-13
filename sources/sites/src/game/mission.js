@@ -1,3 +1,4 @@
+import { beginStroke, strokeProgress } from "./groom-stroke.js";
 import { prog, saveProg } from "./progress.js";
 import { confetti, myColors, myName, renderHome, resetActivity, rosette, sfx, shell, startLesson, stepProgress } from "./app.js";
 import { $, TOOL, art, esc, horse } from "./illustrations.js";
@@ -38,9 +39,14 @@ const MISSION_STEPS = [
   }
 ];
 
-function groomMissionCard() {
+function groomMissionCard(quick = false) {
   const mission = prog.groomMission;
   const done = mission?.finished;
+  if (quick) return `<article class="mission-card">
+    <button class="fun-tile" data-act="groom-mission" aria-label="${done ? "Voir ma rosette" : mission ? "Continuer ma mission" : "Commencer ma mission"}">
+      <span class="fun-ico" aria-hidden="true"><img src="/images/pansage-detail.webp" alt=""></span>
+      <b>Mission pansage</b><small>${done ? "Voir ma rosette" : mission ? "Continuer" : "4 outils à choisir"}</small>
+    </button></article>`;
   return `<article class="stop mission-card ${done ? "" : "current-stop"}">
     <div class="stop-head">
       <div class="medal" aria-hidden="true">${done ? rosette(true, "map-rosette") : art("etrille")}</div>
@@ -83,10 +89,16 @@ function renderGroomMission() {
     ${step.options.map(id => `<button class="chip tool ${currentStep.error === id ? "mission-retry" : ""}" data-act="groom-mission-tool" data-id="${id}">
       <span aria-hidden="true">${art(id)}</span><span>${esc(TOOL[id].name)}</span>
     </button>`).join("")}</div>`;
+  const gesture = [
+    "Dessine un petit rond dans le cercle avec ton doigt.",
+    "Fais glisser la brosse vers la queue.",
+    "Fais un petit geste doux sur la joue.",
+    "Sur le dessin, glisse vers la gauche."
+  ][currentStep.step];
   const picture = `<div class="mission-pony visual" style="--zone-x:${step.zone[0]}%;--zone-y:${step.zone[1]}%">
     ${horse({ colors: myColors(), tack: ["licol"], longe: false, label: myName() + ", ton poney à brosser" })}
     <span class="mission-brush ${step.tool}" aria-hidden="true">${art(step.tool)}</span>
-    ${done ? "" : '<div class="mission-target" aria-hidden="true"></div>'}
+    ${done ? "" : '<div class="mission-target" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23" pathLength="1"/></svg></div>'}
   </div>`;
   const media = currentStep.step === 0 ? `<details class="saved-answers mission-example">
     <summary>Voir le pansage à l’étrille</summary>
@@ -101,6 +113,7 @@ function renderGroomMission() {
   </details>` : "";
   shell("Mission de pansage", `
     <h2 class="prompt">${esc(heading)}</h2>
+    ${!choose && !done ? `<p class="hint gesture-tip">${gesture}</p>` : ""}
     ${choose ? choices : picture}
     ${help}
     ${choose ? "" : done ? `<button class="btn main mission-next" data-act="groom-mission-next">${currentStep.step === MISSION_STEPS.length - 1 ? "Voir ma rosette" : "Outil suivant"}</button>`
@@ -109,7 +122,7 @@ function renderGroomMission() {
         <button class="btn main" data-act="groom-mission-practice">${step.practice}</button>
       </div>`}
     ${media}`,
-    [heading, hint, choose ? step.options.map(id => TOOL[id].name).join(". ") : ""].filter(Boolean).join(" "),
+    [heading, hint, choose ? step.options.map(id => TOOL[id].name).join(". ") : done ? "" : gesture].filter(Boolean).join(" "),
     stepProgress("Pansage", currentStep.step + 1, MISSION_STEPS.length));
   if (!choose && !done) enableMissionGesture();
 }
@@ -135,23 +148,42 @@ function selectMissionTool(tool) {
 
 function enableMissionGesture() {
   const target = $(".mission-target");
-  let start = null;
+  const brush = $(".mission-brush");
+  const tool = MISSION_STEPS[prog.groomMission.step].tool;
+  let stroke;
   target.addEventListener("pointerdown", event => {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0 || stroke) return;
     target.setPointerCapture(event.pointerId);
-    start = { x: event.clientX, y: event.clientY };
+    const rect = target.getBoundingClientRect();
+    stroke = { id:event.pointerId, x:event.clientX, y:event.clientY, size:rect.width, trace:beginStroke() };
+    brush.classList.remove("show-gesture");
+    brush.classList.add("held");
     target.classList.add("touching");
   });
-  target.addEventListener("pointermove", event => {
-    if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) >= 18) {
-      start = null;
+  function move(event) {
+    if (event.pointerId !== stroke?.id) return;
+    const dx = event.clientX - stroke.x, dy = event.clientY - stroke.y;
+    const pct = strokeProgress(stroke.trace, tool, dx/stroke.size, dy/stroke.size);
+    target.style.setProperty("--stroke", pct);
+    const scale = Math.min(1, stroke.size / (Math.hypot(dx,dy) || 1));
+    brush.style.transform = `translate(${dx*scale}px,${dy*scale}px)`;
+    if (pct === 1) {
+      stroke = null;
       practiceGroomMission();
     }
-  });
+  }
+  target.addEventListener("pointermove", move);
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
-    target.addEventListener(type, () => {
-      start = null;
+    target.addEventListener(type, event => {
+      if (event.pointerId !== stroke?.id) return;
+      if (type === "pointerup") move(event);
+      if (!stroke) return;
+      stroke = null;
+      brush.classList.remove("held");
+      brush.style.transform = "";
       target.classList.remove("touching");
+      target.style.removeProperty("--stroke");
+      if (type === "pointerup") showGroomDemo();
     });
   }
 }

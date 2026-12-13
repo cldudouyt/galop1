@@ -1,3 +1,6 @@
+import { mergeReviews } from "./review-model.js";
+import { validTrail } from "./trail-model.js";
+import { validHunt } from "./hunt-model.js";
 // Pure persistence rules shared by imports, local profiles and regression tests.
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const integer = value => Number.isSafeInteger(value) && value >= 0;
@@ -25,7 +28,7 @@ function checkAnswers(entries) {
   requireValue(Array.isArray(entries));
   for (const entry of entries) {
     if (entry === null) continue; // JSON represents unanswered positions as null.
-    requireValue(object(entry) && text(entry.prompt) && strings(entry.choices)
+    requireValue(object(entry) && (entry.helped === undefined || typeof entry.helped === 'boolean') && text(entry.prompt) && strings(entry.choices)
       && (entry.answer === null || text(entry.answer)) && text(entry.explain));
   }
 }
@@ -41,6 +44,7 @@ function checkQuestion(q, catalog) {
   }
   if (q.type === 'tap') requireValue(catalog.parts.includes(q.part) && text(q.prompt));
   if (q.type === 'labels') requireValue(catalog.diagrams.includes(q.kind || q.kindFixed));
+  if (q.reviewKey !== undefined) requireValue(text(q.reviewKey) && catalog.reviewKey(q.reviewKey));
   if (q.visual !== undefined) requireValue(text(q.visual));
   if (q.gait !== undefined) requireValue(['pas', 'trot', 'galop'].includes(q.gait));
 }
@@ -100,6 +104,8 @@ export function validateProfile(player, catalog) {
     requireValue(catalog.lessons[key] && Array.isArray(questions));
     for (const q of questions) { checkQuestion(q, catalog); requireValue(q.type === 'choice' && strings(q.shown)); }
   }
+  if (p.trail !== undefined) requireValue(validTrail(p.trail));
+  if (p.hunt !== undefined) requireValue(validHunt(p.hunt, catalog.lessons));
   if (p.daily !== undefined) checkDay(p.daily, catalog);
   requireValue(p.dailyHistory === undefined || Array.isArray(p.dailyHistory));
   for (const day of p.dailyHistory || []) checkDay(day, catalog);
@@ -134,6 +140,7 @@ export function mergeProgress(latestValue, before, after) {
   for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
     if (same(before[key], after[key])) continue;
     if (key === 'fers') latest.fers = Math.max(0, latest.fers + after.fers - before.fers - Number(!!duplicateReward));
+    else if (key === 'mistakes') latest.mistakes = mergeReviews(latest.mistakes, before.mistakes, after.mistakes);
     else if (key === 'pxBest') latest.pxBest = Math.max(latest.pxBest || 0, after.pxBest || 0);
     else if (key === 'jourj') {
       latest.jourj ||= { date: '', ok: {} };
@@ -143,7 +150,16 @@ export function mergeProgress(latestValue, before, after) {
       }
     }
     else if (key === 'stickers') latest.stickers = [...new Set([...latest.stickers, ...after.stickers])];
-    else if (key === 'groomMission') {
+    else if (key === 'trail') {
+      // Ignore a delayed move from a tab still on an earlier course or checkpoint.
+      const current = latest.trail;
+      if (!after.trail) {
+        if (current?.mirror === before.trail.mirror) delete latest.trail;
+      } else if (current ? current.mirror === after.trail.mirror && current.step <= after.trail.step
+        : !before.trail && after.trail.mirror === !!latest.flags.trailMirror) {
+        latest.trail = structuredClone(after.trail);
+      }
+    } else if (key === 'groomMission') {
       if (missionPosition(after[key]) >= missionPosition(latest[key])) latest[key] = structuredClone(after[key]);
     } else if (maps.has(key)) {
       const previous = before[key] || {}, next = after[key] || {};

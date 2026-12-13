@@ -30,6 +30,7 @@ function answerGroup(title, entries) {
     <summary>${esc(title)}</summary>
     <ol>${available.map(entry => `<li>
       <strong>${esc(entry.prompt)}</strong>
+      ${entry.helped ? '<p>Avec un indice</p>' : ''}
       ${entry.choices.length ? `<p><b>${entry.choices.length === 1 ? "Ta réponse" : "Tes essais"}</b> · ${esc(entry.choices.join(" → "))}</p>` : ""}
       ${entry.answer ? `<p><b>Bonne réponse</b> · ${esc(entry.answer)}</p>` : ""}
       ${entry.explain ? `<p class="hint">${esc(entry.explain)}</p>` : ""}
@@ -40,6 +41,7 @@ function answerGroup(title, entries) {
 function renderSavedAnswers() {
   hush(); resetActivity();
   const names = Object.fromEntries(THEMES.map(theme => [theme.id, theme.name]));
+  for (const theme of THEMES) names["hunt-" + theme.id] = "Étoiles · " + theme.name;
   Object.assign(names, { express: "Révision express", erreurs: "Mes erreurs", blitz: "Défi éclair" });
   const days = [prog.daily, ...prog.dailyHistory].filter(Boolean);
   const groups = [

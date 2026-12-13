@@ -125,24 +125,44 @@ function reviewDailyQuestion(kind, id) {
   return {
     type: "choice", prompt: activity.prompt, explain: activity.explain,
     choices: activity.choices.map(c => c.label), answer: choice.label,
+    ...(activity.visual ? { visual: activity.visual() } : {}),
     reviewKey: dailyReviewKey({ kind, id })
   };
 }
 
 function startDaily() {
   resetActivity();
+  prog.lastGame = "daily";
   if (dailyStatus() === "new") {
     if (prog.daily) prog.dailyHistory.unshift(prog.daily);
     prog.daily = { date: dailyDate(), questions: dailyQuestions(), index: 0, errors: [], results: [] };
-    saveProg();
   }
+  saveProg();
   renderDaily();
+}
+
+// Offset the controls from the anatomy. The end of each line points to the exact spot.
+const callouts = { oreille:[55,35], garrot:[275,42], croupe:[439,42], ventre:[313,338], sabot:[83,393], jarret:[361,308] };
+export function markerPosition(choice) {
+  const {x,y} = choice.point;
+  const [left,top] = callouts[choice.id] || [x,y];
+  return `style="--x:${(left-30)/5.2}%;--y:${(top+20)/4.6}%"`;
+}
+export function markerLines(choices) {
+  const lines = choices.map(({ id,point }) => {
+    if (!callouts[id]) return "";
+    const [left,top] = callouts[id];
+    return `<path d="M${left} ${top}L${point.x} ${point.y}" stroke="white" stroke-width="8"/>
+      <path d="M${left} ${top}L${point.x} ${point.y}" stroke="#0c504b" stroke-width="4"/>
+      <circle cx="${point.x}" cy="${point.y}" r="8" fill="#ffc632" stroke="#0c504b" stroke-width="3"/>`;
+  }).join("");
+  return lines ? `<svg viewBox="30 -20 520 460" class="pointer-lines" aria-hidden="true">${lines}</svg>` : "";
 }
 
 function dailyButton(choice, errors, result, answer, marker = false) {
   const correct = result && choice.id === answer;
   const missed = errors.includes(choice.id);
-  const pos = marker ? `style="--x:${(choice.point.x - 30) / 5.2}%;--y:${(choice.point.y + 20) / 4.6}%"` : "";
+  const pos = marker ? markerPosition(choice) : "";
   const label = marker ? `aria-label="Repère ${choice.number}, ${esc(choice.description || choice.label)}"` : "";
   const icon = correct ? '<span aria-hidden="true">✓</span>' : missed ? '<span aria-hidden="true">×</span>' : "";
   return `<button class="${marker ? "daily-marker" : "choice daily-choice"} ${correct ? "good" : missed ? "bad" : ""}"
@@ -160,7 +180,7 @@ function renderDaily(keepScroll = false) {
   const choices = question.order.map(id => activity.choices.find(choice => choice.id === id));
   const result = day.results[day.index];
   const buttons = choices.map(choice => dailyButton(choice, day.errors, result, activity.answer, activity.points)).join("");
-  const visual = activity.visual ? `<div class="visual daily-visual"><div class="daily-picture">${activity.visual()}${activity.points ? buttons : ""}</div></div>` : "";
+  const visual = activity.visual ? `<div class="visual daily-visual"><div class="daily-picture">${activity.visual()}${activity.points ? markerLines(choices) + buttons : ""}</div></div>` : "";
   const message = result ? activity.explain : day.errors.length ? activity.hint : "";
   const progress = stepProgress("Défi", day.index + 1, day.questions.length);
   const scroll = scrollY;
@@ -213,6 +233,7 @@ function renderDailySummary() {
   const first = results.findIndex(result => result.correct);
   const practice = results.findIndex(result => result.hint);
   const success = results.filter(result => result.correct).length;
+  const solo = results.filter(result => result.correct && !result.hint).length;
   const learned = first < 0 ? "Tu as découvert trois exercices. Tu peux les revoir dans ton parcours." : `Bien joué ! ${dailyActivity(questions[first]).explain}`;
   const next = practice < 0 ? null : DAILY_TOPICS[questions[practice].kind];
   const practiceText = next ? `Tu peux revoir ${next.name.toLocaleLowerCase("fr")}.` : "Reviens demain pour trois nouveaux défis.";
@@ -220,10 +241,11 @@ function renderDailySummary() {
     <div class="end daily-summary">
       ${miniPonyBig()}
       <h2 class="prompt">Défi terminé !</h2>
-      <p>${success} sur ${questions.length} ${success === 1 ? "réussi" : "réussis"}</p>
+      <p>${success} sur ${questions.length} ${success === 1 ? "réussi" : "réussis"} · ${solo} sans indice</p>
       <p>${esc(learned)}</p><p>${esc(practiceText)}</p>
       ${answerGroup("Mes réponses", dailyAnswerEntries(prog.daily))}
       <div class="actions">
+        ${next && prog.mistakes?.length ? '<button class="btn" data-act="mistakes">Je réessaie sans indice</button>' : ""}
         ${next ? `<button class="btn" data-act="lesson" data-id="${next.lesson}">Revoir la leçon</button>` : ""}
         <button class="btn main" data-act="home">Retour au parcours</button>
       </div>
